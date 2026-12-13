@@ -2,14 +2,15 @@
   "name": "seal-defense",
   "version": "0.1.0",
   "private": true,
-  "description": "Invoker Spellwall: a portrait defense game where Invoker mixes Quas, Wex and Exort into ten spells to hold the Ancient, by touch or by hand gestures through the camera.",
+  "description": "Invoker Spellwall: a defense game for the web and Android where Invoker weaves hand seals into ten skills to hold the Ancient, by touch, keyboard or two-hand seals through the camera.",
   "scripts": {
-    "test": "node tools/gesture-test.mjs && node tools/gesture-wiring-test.mjs && node tools/sim.mjs www/index.html book && node tools/sim.mjs www/index.html orbs",
+    "test": "node tools/seal-test.mjs && node tools/seal-wiring-test.mjs && node tools/sim.mjs www/index.html book && node tools/sim.mjs www/index.html exact && node tools/sim.mjs www/index.html seals",
     "vendor": "node tools/vendor.mjs",
     "serve": "npx --yes http-server www -p 8080",
     "android:add": "npx cap add android && node tools/android-camera.mjs",
     "android:sync": "node tools/vendor.mjs && npx cap sync android",
-    "android:open": "npx cap open android"
+    "android:open": "npx cap open android",
+    "art": "node tools/make-seal-art.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
