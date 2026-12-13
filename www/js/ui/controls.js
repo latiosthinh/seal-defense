@@ -17,10 +17,16 @@ Input.register({
       if (s) return emit(current() === s.dataset.id ? { invoke: true } : { recipe: s.dataset.id });
     };
     this.h = ev => { if (!ev.target.closest('button')) return; ev.preventDefault(); Snd.init(); this.go(ev.target); };
-    this.k = ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('button')) { ev.preventDefault(); this.go(ev.target); } };
-    panel.addEventListener('pointerdown', this.h); panel.addEventListener('keydown', this.k);
+    this.k = ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('button')) { ev.preventDefault(); this.keyAt = performance.now(); this.go(ev.target); } };
+    // screen readers and switch access send a click with no pointer press (detail 0);
+    // skip the click a key press may still cause, which keydown already handled
+    this.c = ev => {
+      if (ev.detail !== 0 || !ev.target.closest('button') || performance.now() - (this.keyAt ?? -1e9) < 500) return;
+      Snd.init(); this.go(ev.target);
+    };
+    panel.addEventListener('pointerdown', this.h); panel.addEventListener('keydown', this.k); panel.addEventListener('click', this.c);
   },
-  stop() { panel.removeEventListener('pointerdown', this.h); panel.removeEventListener('keydown', this.k); }
+  stop() { panel.removeEventListener('pointerdown', this.h); panel.removeEventListener('keydown', this.k); panel.removeEventListener('click', this.c); }
 });
 Input.register({
   id: 'keys',

@@ -38,6 +38,20 @@ panel.pointerdown({ target: sealBtn('ox'), preventDefault() {} });
 check(seq() === 'ox', 'pointer press on a seal button: ' + seq());
 panel.keydown({ key: 'Enter', target: sealBtn('bird'), preventDefault() {} });
 check(seq() === 'ox,bird', 'Enter on a seal button: ' + seq());
+check(typeof panel.click === 'function', 'panel listens for clicks');
+if (panel.click) {
+  await page.step(30);
+  panel.click({ detail: 0, target: sealBtn('dog'), preventDefault() {} });
+  check(seq() === 'ox,bird,dog', 'screen reader click on a seal button: ' + seq());
+  SW.clearSeals();
+  panel.pointerdown({ target: sealBtn('ox'), preventDefault() {} });
+  panel.click({ detail: 1, target: sealBtn('ox'), preventDefault() {} });
+  check(seq() === 'ox', 'a mouse press and its click count once: ' + seq());
+  SW.clearSeals();
+  panel.keydown({ key: 'Enter', target: sealBtn('ox'), preventDefault() {} });
+  panel.click({ detail: 0, target: sealBtn('ox'), preventDefault() {} });
+  check(seq() === 'ox', 'a key press and the click it may cause count once: ' + seq());
+}
 
 console.log(errors.length ? 'ERRORS ' + errors.join(' | ') : 'no errors');
 if (fails || errors.length) { console.log('input:', fails, 'failed'); process.exit(1); }
