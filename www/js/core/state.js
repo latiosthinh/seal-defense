@@ -10,7 +10,7 @@ export function newGame() {
     enemies: [], allies: [], walls: [], bolts: [], fx: [], parts: [], texts: [],
     queue: [], spawnT: 0, state: 'break', breakT: 2.2, autoT: 0.5, cast: 0, castCol: '#b48cff', orbs: [], orbPop: [], seals: [], spent: false, alacrity: 0,
     shake: 0, trauma: 0, stop: 0, flash: 0, banner: null, dying: [], decals: [], started: false, paused: false, hold: false,
-    mods: { auto: 1, rate: 1, cd: 1, dmg: 1, spirit: 1, multishot: 0, sonic: 0, ravage: 0 }, cds: {}
+    mods: { cd: 1, dmg: 1, multishot: 0, sonic: 0, ravage: 0 }, cds: {}
   };
   for (const a of ABIL) G.cds[a.id] = 0;
 }

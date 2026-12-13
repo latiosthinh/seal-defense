@@ -1,7 +1,7 @@
 export const ORBS = [
-  { id: 'quas', name: 'Quas', color: '#7fd6ff', bolt: '#a5e2ff', key: '1' },
-  { id: 'wex', name: 'Wex', color: '#b48cff', bolt: '#c9a8ff', key: '2' },
-  { id: 'exort', name: 'Exort', color: '#ff8a3a', bolt: '#ffad75', key: '3' }
+  { id: 'quas', name: 'Quas', color: '#7fd6ff', bolt: '#a5e2ff' },
+  { id: 'wex', name: 'Wex', color: '#b48cff', bolt: '#c9a8ff' },
+  { id: 'exort', name: 'Exort', color: '#ff8a3a', bolt: '#ffad75' }
 ];
 export const ORB = Object.fromEntries(ORBS.map(o => [o.id, o]));
 const CODEO = { Q: 'quas', W: 'wex', E: 'exort' };

@@ -17,7 +17,9 @@ export function updAllies(dt) {
       if (bd > a.r + best.r + 8) {
         a.x += (best.x - a.x) / bd * 48 * dt; a.y += (best.y - a.y) / bd * 48 * dt;
         a.y = clamp(a.y, 70, wallY - a.r - 6); a.walk += dt; a.moving = true; a.face = Math.sign(best.x - a.x) || a.face;
-      } else if ((a.eng = true) && a.atk <= 0) {
+      } else {
+        a.eng = true;
+        if (a.atk > 0) continue;
         a.atk = 0.9; a.swing = 0.3;
         const ix = (a.x + best.x) / 2, iy = (a.y + best.y) / 2;
         for (const e of G.enemies) if (!e.fly && e.hp > 0 && Math.hypot(e.x - ix, e.y - iy) < 46 + e.r) {

@@ -45,8 +45,8 @@ export const SPELL = {
     sfx('whoosh'); return true;
   },
   forgespirit() {
-    const hp = 420 * G.mods.spirit;
-    G.allies.push({ kind: 'golem', x: HX + rand(-30, 30), y: wallY - 70, r: 20, hp, max: hp, life: 22 * G.mods.spirit, atk: 0.4, rise: 0, hit: 0, swing: 0, walk: 0, face: 1 });
+    const hp = 420;
+    G.allies.push({ kind: 'golem', x: HX + rand(-30, 30), y: wallY - 70, r: 20, hp, max: hp, life: 22, atk: 0.4, rise: 0, hit: 0, swing: 0, walk: 0, face: 1 });
     burst(HX, wallY - 70, '#ff8a3a', 34, 150); shake(6); sfx('golem'); return true;
   },
   sunstrike(t) {

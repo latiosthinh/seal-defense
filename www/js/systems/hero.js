@@ -16,12 +16,12 @@ export function updHero(dt) {
   const nq = orbCount('quas');
   if (nq && G.wall > 0 && G.wall < G.wallMax) G.wall = Math.min(G.wallMax, G.wall + 0.5 * nq * dt);
   const haste = 1 + 0.12 * orbCount('wex') + (G.alacrity > 0 ? 0.8 : 0);
-  G.autoT -= dt * G.mods.rate * haste;
+  G.autoT -= dt * haste;
   if (G.autoT <= 0) {
     const t = frontmost();
     if (t) {
       G.autoT = 0.62;
-      const dmg = (10 + G.wave * 1.6) * G.mods.auto * (1 + 0.12 * orbCount('exort')) * (G.alacrity > 0 ? 1.5 : 1);
+      const dmg = (10 + G.wave * 1.6) * (1 + 0.12 * orbCount('exort')) * (G.alacrity > 0 ? 1.5 : 1);
       for (let i = 0; i < 1 + G.mods.multishot; i++) G.bolts.push({ x: HX + 17 + i * 11, y: HY() - 90, t, dmg, slow: 0.35 * nq, col: boltCol(), life: 2 });
       sfx('pew');
     }
