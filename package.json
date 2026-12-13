@@ -5,6 +5,7 @@
   "description": "Invoker Spellwall: a defense game for the web and Android where Invoker weaves the twelve traditional hand seals into ten skills to hold the Ancient, by touch, keyboard or two-hand seals through the camera, with a practice mode to learn the seals.",
   "scripts": {
     "test": "node tools/seal-test.mjs && node tools/seal-wiring-test.mjs && node tools/detector-test.mjs && node tools/practice-test.mjs && node tools/input-test.mjs && node tools/rules-test.mjs && node tools/sim.mjs book && node tools/sim.mjs exact && node tools/sim.mjs seals",
+    "lint": "eslint www/js tools eslint.config.js",
     "vendor": "node tools/vendor.mjs",
     "serve": "npx --yes http-server www -p 8080",
     "android:add": "npx cap add android && node tools/android-camera.mjs",
@@ -18,7 +19,10 @@
     "onnxruntime-web": "1.31.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.0.0"
+    "@capacitor/cli": "^7.0.0",
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "globals": "^14.0.0"
   },
   "type": "module"
 }
