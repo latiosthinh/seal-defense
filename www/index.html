@@ -12,7 +12,8 @@
 :root{color-scheme:dark;--iron:#2a241c;--edge:#b8913f;--gold:#e8c46a;--ink:#f3e9d2;--dim:#c9b994;--par:#e9d9b4;--parink:#2b2017;--bad:#d9483e}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#0b0907;color:var(--ink);font:500 15px/1.35 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none}
-#app{position:relative;max-width:480px;height:100%;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:var(--iron);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-shadow:0 0 60px rgba(0,0,0,.8)}
+#shell{height:100%;height:100dvh;display:flex;justify-content:center}
+#app{position:relative;flex:1 1 auto;max-width:480px;height:100%;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:var(--iron);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-shadow:0 0 60px rgba(0,0,0,.8)}
 #hud{display:flex;align-items:center;gap:8px;padding:6px 8px;background:linear-gradient(#3a3228,#241d16);border-bottom:2px solid var(--edge);box-shadow:0 2px 8px rgba(0,0,0,.6)}
 .stat{display:flex;flex-direction:column;align-items:center;min-width:52px}
 .stat small{font:700 11px/1 Cinzel,serif;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
@@ -35,12 +36,25 @@ html,body{margin:0;height:100%;background:#0b0907;color:var(--ink);font:500 15px
 .sp.sel{filter:drop-shadow(0 0 5px var(--c))}
 .sp.sel::before{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--gold);pointer-events:none}
 .sp .dots{position:absolute;left:0;right:0;bottom:-2px;display:flex;justify-content:center;gap:1.5px;z-index:1;pointer-events:none}
-.sp .dots i{width:5px;height:5px;border-radius:50%;box-shadow:0 0 0 1px #0b0907}
-#ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.7fr);gap:6px}
-.orb,#cast{position:relative;height:66px;border-radius:10px;border:1.5px solid var(--edge);background:linear-gradient(#3a332b,#1a1611);box-shadow:inset 0 1px 0 rgba(255,230,170,.18),0 3px 0 #000;color:var(--ink);font:inherit;cursor:pointer;touch-action:manipulation;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:transform .08s}
-.orb .ball{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 8%,var(--c) 40%,#000 115%);box-shadow:0 0 12px var(--c);pointer-events:none}
-.orb span,#cast span{font:700 12px/1 Cinzel,serif;letter-spacing:.04em;color:var(--dim);pointer-events:none;white-space:nowrap}
-.orb kbd,#cast kbd{position:absolute;top:3px;right:8px;font:700 10px "Alegreya Sans",sans-serif;color:#8a7a5a;pointer-events:none}
+.sp .dots i{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 1px #0b0907;font:900 8px/11px "Alegreya Sans",sans-serif;font-style:normal;color:#0b0907;text-align:center}
+#seqrow{display:grid;grid-template-columns:minmax(0,1.25fr) 38px minmax(0,1fr);gap:6px;margin-bottom:6px}
+#slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:3px;border-radius:10px;background:#140f0a;border:1.5px solid var(--edge);box-shadow:inset 0 2px 6px rgba(0,0,0,.8)}
+.slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;border-radius:8px;border:1.5px dashed rgba(184,145,63,.4);font-style:normal;transition:box-shadow .15s}
+.slot img{width:32px;height:32px;display:block}
+.slot b{font:700 10px/1 Cinzel,serif;color:var(--dim);white-space:nowrap}
+.slot.on{border-style:solid;border-color:var(--c);box-shadow:inset 0 0 14px -4px var(--c);background:rgba(233,217,180,.08)}
+.slot.on b{color:var(--ink)}
+#slots.match .slot{border-color:var(--gold);box-shadow:inset 0 0 16px -3px var(--gold)}
+#slots.spent .slot{opacity:.5}
+#clear{border-radius:10px;border:1.5px solid var(--edge);background:linear-gradient(#3a332b,#1a1611);box-shadow:inset 0 1px 0 rgba(255,230,170,.18),0 3px 0 #000;color:var(--dim);font:900 16px Cinzel,serif;cursor:pointer;padding:0;touch-action:manipulation}
+#seals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.seal{position:relative;height:62px;border-radius:10px;border:1.5px solid var(--edge);background:linear-gradient(#3a332b,#1a1611);box-shadow:inset 0 1px 0 rgba(255,230,170,.18),0 3px 0 #000;color:var(--ink);font:inherit;cursor:pointer;touch-action:manipulation;padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .08s}
+.seal img{width:38px;height:38px;display:block;pointer-events:none;filter:drop-shadow(0 0 5px var(--c))}
+.seal span{font:700 11px/1 Cinzel,serif;color:var(--dim);pointer-events:none;white-space:nowrap}
+.seal kbd{position:absolute;top:2px;right:5px;font:700 10px "Alegreya Sans",sans-serif;color:#8a7a5a;pointer-events:none}
+#cast{position:relative;min-height:56px;border-radius:10px;border:1.5px solid var(--edge);background:linear-gradient(#3a332b,#1a1611);box-shadow:inset 0 1px 0 rgba(255,230,170,.18),0 3px 0 #000;color:var(--ink);font:inherit;cursor:pointer;touch-action:manipulation;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:transform .08s}
+#cast span{font:700 12px/1 Cinzel,serif;letter-spacing:.04em;color:var(--dim);pointer-events:none;white-space:nowrap}
+#cast kbd{position:absolute;top:3px;right:8px;font:700 10px "Alegreya Sans",sans-serif;color:#8a7a5a;pointer-events:none}
 #cast{gap:2px;padding:3px 4px;background:linear-gradient(#4a3a22,#21180e);border-color:var(--gold)}
 #cast canvas{flex:none;width:38px;height:38px;pointer-events:none}
 #cast .txt{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%;pointer-events:none;padding-right:2px}
@@ -48,10 +62,11 @@ html,body{margin:0;height:100%;background:#0b0907;color:var(--ink);font:500 15px
 #cast b{font:900 12px/1.1 Cinzel,serif;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #cast .t{position:absolute;left:50%;top:5px;width:38px;height:38px;margin-left:-19px;display:grid;place-items:center;font:900 20px Cinzel,serif;text-shadow:0 2px 3px #000;pointer-events:none;border-radius:50%;background:conic-gradient(rgba(5,4,3,.72) calc(var(--p,0)*360deg),transparent 0)}
 #cast.ready{box-shadow:inset 0 1px 0 rgba(255,230,170,.25),0 3px 0 #000,0 0 14px -2px var(--c)}
-.orb:active,#cast:active,.sp:active{transform:scale(.94)}
+.seal:active,#cast:active,#clear:active,.sp:active{transform:scale(.94)}
+#cast .tig{position:absolute;left:3px;bottom:2px;width:22px;height:22px;pointer-events:none;opacity:.9}
 .cast{animation:pop .35s}
 .no{animation:shake .3s}
-.sp:focus-visible,.orb:focus-visible,#cast:focus-visible,.btn:focus-visible,.bless:focus-visible,#hud button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sp:focus-visible,.seal:focus-visible,#clear:focus-visible,#cast:focus-visible,.btn:focus-visible,.bless:focus-visible,#hud button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @keyframes pop{0%{transform:scale(.9);filter:brightness(2)}100%{transform:scale(1)}}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 #toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(20,15,10,.92);border:1.5px solid var(--edge);color:var(--gold);padding:6px 14px;border-radius:6px;font:700 14px Cinzel,serif;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
@@ -72,9 +87,48 @@ html,body{margin:0;height:100%;background:#0b0907;color:var(--ink);font:500 15px
 .bless b{display:block;font:900 16px Cinzel,serif;color:#5a2e10}
 .bless span{color:#4a3826}
 .small{font-size:13.5px}
-.recipes{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:2px 8px;text-align:start;font-size:12.5px;margin:8px 0 2px;color:#4a3826}
-.recipes .dots{display:flex;gap:2px;align-items:center}
-.recipes .dots i{width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px #3a2a14}
+.gtable{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;text-align:start;font-size:13px;margin:8px 0 2px}
+.gtable .nm{display:flex;align-items:center;gap:6px;font-weight:800;white-space:nowrap}
+.gtable .nm img{width:24px;height:24px;border-radius:50%;background:#140f0a}
+.chips{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:2px;padding:1px 6px 1px 1px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--c);font:800 11.5px/1.2 "Alegreya Sans",sans-serif;color:var(--ink)}
+.chip img{width:20px;height:20px}
+.arrow{color:var(--dim);font-weight:800}
+.card .chip{background:rgba(255,248,230,.55);color:var(--parink)}
+.card .arrow{color:#6a5236}
+.gcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0}
+.gcard{position:relative;margin:0;padding:6px 6px 8px;border-radius:8px;background:radial-gradient(ellipse at 50% 30%,#f2e4c2,#d9c294 75%,#c4a873);color:var(--parink);border:1.5px solid #6a4a22;text-align:center;overflow:hidden}
+.gcard img{width:100%;max-width:130px;aspect-ratio:1;display:block;margin:0 auto}
+.gcard b{display:flex;justify-content:center;align-items:baseline;gap:6px;font:900 15px/1.1 Cinzel,serif;color:#5a2e10}
+.gcard kbd{font:700 11px "Alegreya Sans",sans-serif;color:#8a6a3a}
+.gcard p{margin:3px 0 0;font-size:12px;line-height:1.25;color:#4a3826}
+.gcard.cast{box-shadow:inset 0 0 0 2px #c2452e}
+.gcard::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:calc(var(--p,0)*100%);background:var(--c)}
+.gcard.seeing{outline:3px solid var(--c);outline-offset:-3px}
+.card.wide{max-width:520px}
+.card h3{margin:12px 0 4px;font:900 16px Cinzel,serif;color:#5a2e10}
+#side{display:none}
+#side section{background:linear-gradient(#3a3228,#241d16);border:1.5px solid var(--edge);border-radius:8px;padding:10px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#side h3{margin:0 0 6px;font:900 15px Cinzel,serif;color:var(--gold);letter-spacing:.05em}
+#side .gtable{color:var(--ink)}
+#camSlot #camBox{position:relative;top:auto;right:auto;width:100%;box-shadow:none}
+#camSlot #camLabel{font-size:15px;padding:6px}
+#camOff{display:grid;place-items:center;gap:8px;aspect-ratio:4/3;border:1.5px dashed var(--edge);border-radius:6px;color:var(--dim);text-align:center;padding:12px}
+#camOff .btn{width:auto;padding:0 18px}
+#camSlot:has(#camBox:not([hidden])) #camOff{display:none}
+#readout{position:relative;display:flex;gap:12px;align-items:center;overflow:hidden}
+#seenImg{flex:none;width:72px;height:72px;border-radius:8px;background:#e9d9b4;border:1.5px solid #6a4a22}
+#readout .rt{display:flex;flex-direction:column;min-width:0}
+#readout small{font:700 11px Cinzel,serif;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+#seenName{font:900 24px/1.1 Cinzel,serif;color:var(--gold)}
+#seenHint{font-size:14px;color:var(--ink)}
+#seenBar{position:absolute;left:0;bottom:0;height:6px;width:calc(var(--p,0)*100%);background:var(--gold);transition:width .08s}
+@media (min-width:900px){
+  #shell{gap:14px;padding:10px;background:radial-gradient(ellipse at 30% 20%,#2a2118,#0b0907 70%)}
+  #app{flex:0 1 480px;height:100%;margin:0;border:1.5px solid var(--edge);border-radius:8px;overflow:hidden}
+  #side{display:flex;flex-direction:column;gap:10px;flex:0 1 660px;min-width:380px;height:100%;overflow-y:auto;padding:2px}
+  #guideBtn{display:none}
+}
 .card .art{display:block;margin:0 -18px 8px;width:calc(100% + 36px);border-bottom:2px solid #6a4a22;object-fit:cover;object-position:center 22%;max-height:190px}
 .card .art.hero{display:block;margin:0 auto 8px;width:min(100%,190px);height:auto;max-height:none;border:2px solid #6a4a22;border-radius:10px;box-shadow:0 4px 12px rgba(90,50,16,.35)}
 .bestiary{display:flex;justify-content:center;gap:6px;margin:6px 0 2px}
@@ -83,7 +137,6 @@ html,body{margin:0;height:100%;background:#0b0907;color:var(--ink);font:500 15px
 .bless{display:flex;gap:10px;align-items:center}
 .bless img{flex:none;width:52px;height:52px;border-radius:8px;object-fit:cover;border:1.5px solid #8a6a3a}
 .bless .txt{display:block}
-.orb .ball.art{background-size:cover;background-position:center;box-shadow:0 0 12px var(--c)}
 #camBox{position:absolute;top:8px;right:8px;width:120px;z-index:3;border:1.5px solid var(--edge);border-radius:6px;overflow:hidden;background:#0b0907;box-shadow:0 4px 12px rgba(0,0,0,.6)}
 #camBox[hidden]{display:none}
 #camBox video,#camBox canvas{display:block;width:100%;height:auto;transform:scaleX(-1)}
@@ -91,15 +144,18 @@ html,body{margin:0;height:100%;background:#0b0907;color:var(--ink);font:500 15px
 #camLabel{display:block;padding:3px 4px;font:700 11px/1.2 Cinzel,serif;color:var(--gold);text-align:center;background:rgba(20,15,10,.92);border-top:1px solid var(--edge)}
 #cam svg{width:20px;height:20px;display:block;margin:auto}
 @media (prefers-reduced-motion:reduce){.cast,.no{animation:none}}
+@media (max-width:400px){#hud{gap:5px;padding:6px 5px}#hud button{width:32px;height:34px}.stat{min-width:42px}}
 </style>
 </head>
 <body>
+<div id="shell">
 <div id="app">
   <header id="hud">
     <div class="stat"><small>Wave</small><b id="wave">0</b></div>
     <div id="hpwrap"><div id="hpbar"><i id="hpfill"></i></div><span id="hptxt">300 / 300</span></div>
     <div class="stat"><small>Score</small><b id="score">0</b></div>
     <button id="cam" aria-label="Hand gestures on or off" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5"/><path d="M14 10.5V5.5a1.5 1.5 0 0 1 3 0V13"/><path d="M8 12V9.5a1.5 1.5 0 0 0-3 0V14a7 7 0 0 0 7 7h1a6 6 0 0 0 6-6v-3.5a1.5 1.5 0 0 0-3 0"/></svg></button>
+    <button id="guideBtn" aria-label="Seal guide">?</button>
     <button id="mute" aria-label="Sound on or off" aria-pressed="false">♪</button>
     <button id="pause" aria-label="Pause">II</button>
   </header>
@@ -111,20 +167,22 @@ html,body{margin:0;height:100%;background:#0b0907;color:var(--ink);font:500 15px
       <div class="card">
         <img class="art hero" src="assets/hero.webp" alt="Invoker, the Magus of Elements">
         <h1>Spellwall</h1>
-        <p>Invoker, three orbs and ten spells. Hold the Ancient wall as long as you can.</p>
-        <p class="small">Tap Quas, Wex and Exort, then Invoke. Each mix of three orbs makes one of the ten spells, and order doesn't matter. Tap a spell in the book to load its orbs, and tap it again to cast.</p>
-        <div class="recipes" id="recipes"></div>
+        <p>Invoker, six hand seals and ten skills. Hold the Ancient wall as long as you can.</p>
+        <p class="small">Make three seals in order to ready a skill, then make Tiger to cast it. Order matters: Snake, Ram, Snake is Cold Snap, and no other order is.</p>
+        <div class="gtable" id="recipes"></div>
         <div class="bestiary" id="bestiary" aria-label="The creeps you will face"></div>
-        <p class="small">Keys: 1, 2 and 3 for orbs, Space to invoke.</p>
-        <p class="small">Hand gestures: tap the hand button, then show 1, 2 or 3 fingers for Quas, Wex and Exort. Open your palm to aim and close it into a fist to invoke.</p>
+        <p class="small">Tap the seal buttons, or press S Snake, B Bird, R Ram, D Dog, O Ox, then T or Space for Tiger. Backspace clears. Tap a skill in the book to load its seals, and tap it again to cast.</p>
+        <p class="small">Camera: tap the hand button and make the seals with both hands. Hold each seal until its bar fills.</p>
         <p class="small" id="bestline"></p>
         <button class="btn" id="go">Begin</button>
+        <button class="btn alt" id="guideOpen">Seal guide</button>
       </div>
     </div>
     <div class="ov" id="paused" hidden>
       <div class="card">
         <h2>Paused</h2>
         <button class="btn" id="resume">Resume</button>
+        <button class="btn alt" id="pauseGuide">Seal guide</button>
         <button class="btn alt" id="restart">Restart</button>
         <button class="btn alt" id="calm" aria-pressed="false">Screen shake: on</button>
       </div>
@@ -133,6 +191,16 @@ html,body{margin:0;height:100%;background:#0b0907;color:var(--ink);font:500 15px
       <div class="card">
         <h2>Choose a blessing</h2>
         <div id="blesslist"></div>
+      </div>
+    </div>
+    <div class="ov" id="guide" hidden>
+      <div class="card wide">
+        <h2>Seal guide</h2>
+        <p class="small">Face the camera with both hands in view, close together. Hold each seal until its bar fills, then move to the next. Three seals in order ready a skill, and Tiger casts it. One open hand held up on its own clears the seals.</p>
+        <div class="gcards" id="guideCards"></div>
+        <h3>Skills</h3>
+        <div class="gtable" id="guideTable"></div>
+        <button class="btn" id="guideClose">Back</button>
       </div>
     </div>
     <div class="ov" id="over" hidden>
@@ -146,13 +214,22 @@ html,body{margin:0;height:100%;background:#0b0907;color:var(--ink);font:500 15px
   </main>
   <nav id="panel" aria-label="Spells">
     <div id="book" role="group" aria-label="Spell book"></div>
-    <div id="ctl">
-      <button class="orb" data-orb="quas" style="--c:#7fd6ff" aria-label="Quas orb (key 1)"><i class="ball"></i><span>Quas</span><kbd>1</kbd></button>
-      <button class="orb" data-orb="wex" style="--c:#b48cff" aria-label="Wex orb (key 2)"><i class="ball"></i><span>Wex</span><kbd>2</kbd></button>
-      <button class="orb" data-orb="exort" style="--c:#ff8a3a" aria-label="Exort orb (key 3)"><i class="ball"></i><span>Exort</span><kbd>3</kbd></button>
-      <button id="cast" aria-label="Invoke"><canvas width="96" height="96"></canvas><div class="txt"><b id="castname">Invoke</b><span id="castsub">Mix 3 orbs</span></div><i class="t"></i></button>
+    <div id="seqrow">
+      <div id="slots" role="status" aria-label="Seal sequence: empty"></div>
+      <button id="clear" aria-label="Clear the seals (Backspace)">✕</button>
+      <button id="cast" aria-label="Tiger: cast (make three seals first)"><canvas width="96" height="96"></canvas><div class="txt"><b id="castname">Cast</b><span id="castsub">0 of 3 seals</span></div><i class="t"></i><img class="tig" src="assets/seals/tiger.svg" alt=""><kbd>T</kbd></button>
     </div>
+    <div id="seals" role="group" aria-label="Seals"></div>
   </nav>
+</div>
+<aside id="side" aria-label="Camera and seal guide">
+  <section id="camSlot">
+    <div id="camOff"><div><p>Make the seals with your hands in front of the camera.</p><button class="btn" id="camStart">Start camera</button></div></div>
+  </section>
+  <section id="readout" aria-live="polite"><img id="seenImg" alt="" hidden><div class="rt"><small>Camera sees</small><b id="seenName">Camera off</b><span id="seenHint">Start the camera to use hand seals</span></div><i id="seenBar"></i></section>
+  <section><h3>Seals</h3><div class="gcards" id="sideCards"></div></section>
+  <section><h3>Skills</h3><div class="gtable" id="sideTable"></div></section>
+</aside>
 </div>
 <script>
 {
@@ -162,30 +239,26 @@ html,body{margin:0;height:100%;background:#0b0907;color:var(--ink);font:500 15px
    ---------------------------------------------------------------------
    Game logic never reads buttons or keys directly. Every input source
    sends requests through Input, and the game handles each one:
-     {orb: 'quas'|'wex'|'exort'}     add an orb (the oldest of 3 drops off)
-     {invoke: true, target}          cast the spell the 3 orbs make
-     {recipe: abilityId}             load that spell's three orbs
-     {ability: abilityId, target}    cast a spell directly, skipping orbs
+     {seal: sealId}                  add a seal to the sequence (the oldest
+                                     of 3 drops off). 'tiger' casts instead.
+     {invoke: true, target}          cast the skill the 3 seals spell
+     {clear: true}                   clear the seal sequence
+     {recipe: abilityId}             load that skill's three seals
+     {ability: abilityId, target}    cast a skill directly, skipping seals
 
-   Built-in sources: 'buttons' (orbs, Invoke, spell book) and 'keys'
-   (1, 2, 3 for orbs, Space or Enter to invoke).
+   Order matters: Snake, Ram, Snake is Cold Snap, and no other order is.
 
-   Phase 2, camera gestures: register one more source, for example
-       Input.register({
-         id: 'gesture',
-         start(emit) {
-           recognizer.onGesture = g =>
-             emit(g === 'fist' ? { invoke: true } : { orb: ORB_FOR[g] });
-         },
-         stop() { recognizer.close(); }
-       });
-   or call window.Spellwall.addOrb('exort') / .invoke() / .castAbility('chaosmeteor').
+   Built-in sources: 'buttons' (seals, Clear, Cast, spell book), 'keys'
+   (S, B, R, D, O for seals, T, Space or Enter to cast, Backspace to
+   clear) and, from seal-gestures.js, 'gesture' (the camera).
+   You can also call window.Spellwall.addSeal('ox') / .invoke() /
+   .clearSeals() / .castAbility('chaosmeteor').
 
    target:  optional {x, y} in game units (400 wide, top-left origin),
             e.g. from where the hand points. Without it each spell picks
             its own target (front enemy, strongest, densest group).
    Casts return {ok:true} or {ok:false, reason:
-            'cooldown'|'no-target'|'not-playing'|'unknown'|'no-orbs'}.
+            'cooldown'|'no-target'|'not-playing'|'unknown'|'no-seals'|'no-skill'}.
    ===================================================================== */
 const Input = (() => {
   const sources = new Map(), subs = [];
@@ -209,21 +282,34 @@ const ORBS = [
   { id: 'exort', name: 'Exort', color: '#ff8a3a', bolt: '#ffad75', key: '3' }
 ];
 const ORB = Object.fromEntries(ORBS.map(o => [o.id, o]));
-const OCODE = { quas: 'Q', wex: 'W', exort: 'E' }, CODEO = { Q: 'quas', W: 'wex', E: 'exort' };
-/* combo: the three orbs, as sorted letters (Q quas, W wex, E exort) */
-const ABIL = [
-  { id: 'coldsnap', name: 'Cold Snap', combo: 'QQQ', cd: 13, color: '#8fd8ff' },
-  { id: 'ghostwalk', name: 'Ghost Walk', combo: 'QQW', cd: 30, color: '#a8e0d8' },
-  { id: 'icewall', name: 'Ice Wall', combo: 'QQE', cd: 16, color: '#7fd6ff' },
-  { id: 'emp', name: 'EMP', combo: 'WWW', cd: 8, color: '#b48cff' },
-  { id: 'tornado', name: 'Tornado', combo: 'QWW', cd: 12, color: '#cfeaf2' },
-  { id: 'alacrity', name: 'Alacrity', combo: 'WWE', cd: 18, color: '#d17af0' },
-  { id: 'sunstrike', name: 'Sun Strike', combo: 'EEE', cd: 10, color: '#ffd84a' },
-  { id: 'forgespirit', name: 'Forge Spirit', combo: 'QEE', cd: 24, color: '#ff9a4a' },
-  { id: 'chaosmeteor', name: 'Chaos Meteor', combo: 'WEE', cd: 15, color: '#ff5b3a' },
-  { id: 'deafeningblast', name: 'Deafening Blast', combo: 'QWE', cd: 14, color: '#ff9a5a' }
+const CODEO = { Q: 'quas', W: 'wex', E: 'exort' };
+/* Hand seals. Three seals in order ready a skill; Tiger casts it. The camera
+   shapes for each seal live in seal-core.js (same ids). Snake leans cold like
+   Quas, Bird stormy like Wex, Ox fiery like Exort; Ram and Dog shape them. */
+const SEALS = [
+  { id: 'snake', name: 'Snake', key: 's', color: '#7fd6ff', how: 'Both fists together, knuckles touching.' },
+  { id: 'bird', name: 'Bird', key: 'b', color: '#b48cff', how: 'Both hands open, fingers up, thumbs touching.' },
+  { id: 'ram', name: 'Ram', key: 'r', color: '#e8c46a', how: 'Two fingers up on one hand, the other a fist under it.' },
+  { id: 'dog', name: 'Dog', key: 'd', color: '#6fd08c', how: 'One hand flat and sideways, laid on the other fist.' },
+  { id: 'ox', name: 'Ox', key: 'o', color: '#ff8a3a', how: 'Both hands flat and sideways, one above the other.' },
+  { id: 'tiger', name: 'Tiger', key: 't', color: '#ff5b3a', cast: true, how: 'Two fingers up on both hands, side by side. Casts.' }
 ];
-const COMBO = Object.fromEntries(ABIL.map(a => [a.combo.split('').sort().join(''), a.id]));
+const SEAL = Object.fromEntries(SEALS.map(s => [s.id, s]));
+/* seq: the three seals, in order. combo: the orbs Invoker holds once the
+   skill is ready (Q quas, W wex, E exort); they power his bolts. */
+const ABIL = [
+  { id: 'coldsnap', name: 'Cold Snap', seq: ['snake', 'ram', 'snake'], combo: 'QQQ', cd: 13, color: '#8fd8ff' },
+  { id: 'ghostwalk', name: 'Ghost Walk', seq: ['snake', 'dog', 'bird'], combo: 'QQW', cd: 30, color: '#a8e0d8' },
+  { id: 'icewall', name: 'Ice Wall', seq: ['snake', 'ram', 'ox'], combo: 'QQE', cd: 16, color: '#7fd6ff' },
+  { id: 'emp', name: 'EMP', seq: ['bird', 'ram', 'bird'], combo: 'WWW', cd: 8, color: '#b48cff' },
+  { id: 'tornado', name: 'Tornado', seq: ['bird', 'dog', 'snake'], combo: 'QWW', cd: 12, color: '#cfeaf2' },
+  { id: 'alacrity', name: 'Alacrity', seq: ['bird', 'ram', 'ox'], combo: 'WWE', cd: 18, color: '#d17af0' },
+  { id: 'sunstrike', name: 'Sun Strike', seq: ['ox', 'ram', 'ox'], combo: 'EEE', cd: 10, color: '#ffd84a' },
+  { id: 'forgespirit', name: 'Forge Spirit', seq: ['ox', 'dog', 'snake'], combo: 'QEE', cd: 24, color: '#ff9a4a' },
+  { id: 'chaosmeteor', name: 'Chaos Meteor', seq: ['ox', 'dog', 'bird'], combo: 'WEE', cd: 15, color: '#ff5b3a' },
+  { id: 'deafeningblast', name: 'Deafening Blast', seq: ['snake', 'bird', 'ox'], combo: 'QWE', cd: 14, color: '#ff9a5a' }
+];
+const SEQ = Object.fromEntries(ABIL.map(a => [a.seq.join(' '), a.id]));
 const recipeOf = a => ['Q', 'W', 'E'].flatMap(ch => a.combo.split('').filter(x => x === ch)).map(ch => CODEO[ch]);
 const AMAP = Object.fromEntries(ABIL.map(a => [a.id, a]));
 
@@ -248,7 +334,7 @@ const $ = s => document.querySelector(s);
 const ui = {
   wave: $('#wave'), score: $('#score'), hpfill: $('#hpfill'), hptxt: $('#hptxt'), toast: $('#toast'),
   start: $('#start'), paused: $('#paused'), upgrade: $('#upgrade'), over: $('#over'), blesslist: $('#blesslist'),
-  mute: $('#mute'), pause: $('#pause'), bestline: $('#bestline')
+  mute: $('#mute'), pause: $('#pause'), bestline: $('#bestline'), guide: $('#guide')
 };
 const cvs = $('#game'), ctx = cvs.getContext('2d');
 const VW = 400;
@@ -317,7 +403,7 @@ function newGame() {
   G = {
     t: 0, wave: 0, score: 0, kills: 0, wallMax: 300, wall: 300, wallHit: 0, ward: 0,
     enemies: [], allies: [], walls: [], bolts: [], fx: [], parts: [], texts: [],
-    queue: [], spawnT: 0, state: 'break', breakT: 2.2, autoT: 0.5, cast: 0, castCol: '#b48cff', orbs: [], orbPop: [], alacrity: 0,
+    queue: [], spawnT: 0, state: 'break', breakT: 2.2, autoT: 0.5, cast: 0, castCol: '#b48cff', orbs: [], orbPop: [], seals: [], spent: false, alacrity: 0,
     shake: 0, trauma: 0, stop: 0, flash: 0, banner: null, dying: [], decals: [], started: false, paused: false, hold: false,
     mods: { auto: 1, rate: 1, cd: 1, dmg: 1, spirit: 1, multishot: 0, sonic: 0, ravage: 0 }, cds: {}
   };
@@ -707,29 +793,47 @@ function canAct() { return G && G.started && G.state !== 'over' && !G.paused && 
 function orbFx(id) {
   const o = ORB[id]; burst(HX, wallY - 74, o.color, 10, 70, true); sfx('orb');
 }
-function addOrb(id) {
-  if (!ORB[id]) return { ok: false, reason: 'unknown' };
+/* A ready skill sets the orbs Invoker holds, which power his bolts. */
+function stance(id) { G.orbs = recipeOf(AMAP[id]); G.orbPop = [0.25, 0.25, 0.25]; }
+function addSeal(id, opts) {
+  const s = SEAL[id]; if (!s) return { ok: false, reason: 'unknown' };
+  if (s.cast) return invoke(opts);
   if (!canAct()) return { ok: false, reason: 'not-playing' };
-  G.orbs.push(id); G.orbPop.push(0.25);
-  while (G.orbs.length > 3) { G.orbs.shift(); G.orbPop.shift(); }
-  orbFx(id); fxEl(orbBtns[id], 'cast');
-  return { ok: true, orbs: G.orbs.slice(), spell: current() };
+  if (G.spent) { G.seals = []; G.spent = false; }        // after a cast, the next seal starts a new sequence
+  G.seals.push(id);
+  while (G.seals.length > 3) G.seals.shift();
+  const sp = current();
+  burst(HX, wallY - 74, s.color, 10, 70, true); sfx('orb'); fxEl(sealBtns[id], 'cast');
+  if (sp) { stance(sp); sfx('chime'); fxEl(btns[sp], 'cast'); toast(AMAP[sp].name + ' ready: Tiger to cast'); }
+  return { ok: true, seals: G.seals.slice(), spell: sp };
+}
+function clearSeals() {
+  if (!G || !G.started) return { ok: false, reason: 'not-playing' };
+  G.seals = []; G.spent = false;
+  return { ok: true, seals: [] };
 }
 function loadRecipe(id) {
   const a = AMAP[id]; if (!a) return { ok: false, reason: 'unknown' };
   if (!canAct()) return { ok: false, reason: 'not-playing' };
-  G.orbs = recipeOf(a); G.orbPop = [0.25, 0.25, 0.25];
+  G.seals = a.seq.slice(); G.spent = false; stance(id);
   orbFx(G.orbs[0]); fxEl(btns[id], 'cast');
-  return { ok: true, orbs: G.orbs.slice(), spell: id };
+  return { ok: true, seals: G.seals.slice(), spell: id };
 }
-function current() { return G && G.orbs.length === 3 ? COMBO[G.orbs.map(o => OCODE[o]).sort().join('')] : null; }
+function current() { return G && G.seals.length === 3 ? SEQ[G.seals.join(' ')] || null : null; }
 function invoke(opts) {
   if (!canAct()) return { ok: false, reason: 'not-playing' };
   const id = current();
-  if (!id) { toast('Mix three orbs first'); sfx('no'); fxEl(castBtn, 'no'); return { ok: false, reason: 'no-orbs' }; }
-  return castAbility(id, opts);
+  if (!id) {
+    const full = G.seals.length === 3;
+    toast(full ? 'No skill uses that order' : 'Make three seals first'); sfx('no'); fxEl(castBtn, 'no');
+    return { ok: false, reason: full ? 'no-skill' : 'no-seals' };
+  }
+  const r = castAbility(id, opts);
+  if (r.ok) G.spent = true;
+  return r;
 }
-Input.onCast(req => req.orb ? addOrb(req.orb) : req.invoke ? invoke(req) : req.recipe ? loadRecipe(req.recipe) : castAbility(req.ability, req));
+Input.onCast(req => req.seal ? addSeal(req.seal, req) : req.clear ? clearSeals() : (req.invoke || req.cast) ? invoke(req)
+  : req.recipe ? loadRecipe(req.recipe) : req.ability ? castAbility(req.ability, req) : { ok: false, reason: 'unknown' });
 
 /* ---------------- art: colours, glows, cached sprites ---------------- */
 function circle(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); }
@@ -1026,7 +1130,7 @@ function drawCastleLive() {
     for (const [w, col] of [[2.6, 'rgba(90,55,30,.8)'], [0.9, 'rgba(255,200,140,.3)']]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); cracks[i].forEach((p, j) => j ? ctx.lineTo(p[0] + (w < 1 ? 1 : 0), p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); }
   }
   const sg = [[200, y + 10], [194, y + 19], [206, y + 19]];
-  sg.forEach(([sx, sy], i) => { const o = G.orbs[i]; additive(() => glow(sx, sy, o ? 7 : 4, o ? ORB[o].color : '#b48cff', o ? 0.85 : 0.25)); });
+  sg.forEach(([sx, sy], i) => { const o = !G.spent && SEAL[G.seals[i]]; additive(() => glow(sx, sy, o ? 7 : 4, o ? o.color : '#b48cff', o ? 0.85 : 0.25)); });
   ctx.globalAlpha = 1;
   if (G.wallHit > 0) { ctx.fillStyle = `rgba(200,40,30,${Math.min(0.5, G.wallHit * 1.4)})`; ctx.fillRect(0, y - 18, VW, VH - y + 18); }
   if (G.ward > 0) {
@@ -1384,7 +1488,7 @@ function showUpgrade() {
   setTimeout(() => { if (G.hold) ui.upgrade.hidden = false; }, 600);
 }
 
-let lastHp = '', lastScore = -1, lastCur;
+let lastHp = '', lastScore = -1, lastCur, lastSeals = '';
 function syncUI() {
   const hp = Math.max(0, G.wall / G.wallMax);
   const hs = Math.ceil(G.wall) + ' / ' + G.wallMax;
@@ -1399,12 +1503,25 @@ function syncUI() {
     lastCur = cur;
     for (const a of ABIL) btns[a.id].classList.toggle('sel', a.id === cur);
     const d = castCv.getContext('2d'); d.clearRect(0, 0, 96, 96); d.drawImage(ICON[cur || 'none'], 0, 0, 96, 96);
-    castName.textContent = cur ? AMAP[cur].name : 'Invoke';
+    castName.textContent = cur ? AMAP[cur].name : 'Cast';
     castBtn.style.setProperty('--c', cur ? AMAP[cur].color : '#e8c46a');
-    castBtn.setAttribute('aria-label', cur ? 'Cast ' + AMAP[cur].name : 'Invoke (mix three orbs first)');
+    castBtn.setAttribute('aria-label', cur ? 'Tiger: cast ' + AMAP[cur].name + ' (T or Space)' : 'Tiger: cast (make three seals first)');
+  }
+  const sk = G.seals.join() + (G.spent ? '|spent' : '') + '|' + cur;
+  if (sk !== lastSeals) {
+    lastSeals = sk;
+    slots.forEach((el, i) => {
+      const s = SEAL[G.seals[i]];
+      el.classList.toggle('on', !!s);
+      el.style.setProperty('--c', s ? s.color : 'transparent');
+      el.img.hidden = !s; if (s) el.img.src = 'assets/seals/' + s.id + '.svg';
+      el.nm.textContent = s ? s.name : String(i + 1);
+    });
+    slotBox.classList.toggle('match', !!cur); slotBox.classList.toggle('spent', G.spent);
+    slotBox.setAttribute('aria-label', 'Seal sequence: ' + (G.seals.length ? G.seals.map(x => SEAL[x].name).join(', ') : 'empty') + (cur ? '. ' + AMAP[cur].name + ' is ready' : ''));
   }
   const cc = cur ? G.cds[cur] : 0, pp = cur && cc > 0 ? Math.round(cc / (AMAP[cur].cd * G.mods.cd) * 200) / 200 : 0;
-  const sub = !cur ? G.orbs.length + ' of 3 orbs' : cc > 0 ? 'Recharging' : 'Ready', tt = cc > 0 ? String(Math.ceil(cc)) : '';
+  const sub = !cur ? (G.spent ? 0 : G.seals.length) + ' of 3 seals' : cc > 0 ? 'Recharging' : 'Ready: Tiger', tt = cc > 0 ? String(Math.ceil(cc)) : '';
   if (castBtn._s !== sub) { castBtn._s = sub; castSub.textContent = sub; }
   if (castBtn._t !== tt) { castBtn._t = tt; castT.textContent = tt; castBtn.classList.toggle('ready', !!cur && !tt); }
   if (castBtn._p !== pp) { castBtn._p = pp; castT.style.setProperty('--p', pp); }
@@ -1416,7 +1533,7 @@ function art(name) {
   if (name in ART) return ART[name];
   const img = document.createElement('img');
   img.decoding = 'async';
-  img.onload = () => { img._ok = true; rebuildIcons(); applyArt(); };
+  img.onload = () => { img._ok = true; rebuildIcons(); };
   img.onerror = () => { ART[name] = null; };
   img.src = 'assets/' + name + '.webp';
   ART[name] = img;
@@ -1442,12 +1559,6 @@ function softArt(name) {
   g.fillStyle = gr; g.fillRect(-R, -R, R * 2, R * 2);
   g.restore();
   SOFT.set(name, c); return c;
-}
-function applyArt() {
-  for (const o of ORBS) {
-    const b = orbBtns[o.id] && orbBtns[o.id].querySelector('.ball');
-    if (b && artOk('orb_' + o.id)) b.style.background = 'url(assets/orb_' + o.id + '.webp) center/cover';
-  }
 }
 
 /* ---------------- spell bar and icons ---------------- */
@@ -1483,20 +1594,110 @@ function drawIcon(c, a) {
   g = d.createLinearGradient(0, 4, 0, 19); g.addColorStop(0, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,0)');
   d.fillStyle = g; d.beginPath(); d.ellipse(20, 11.5, 11, 6.5, 0, 0, 6.283); d.fill();
 }
-const btns = {}, ICON = {}, orbBtns = {};
+const btns = {}, ICON = {}, sealBtns = {};
 const castBtn = $('#cast'), castCv = castBtn.querySelector('canvas'), castName = $('#castname'), castSub = $('#castsub'), castT = castBtn.querySelector('.t'), panel = $('#panel');
-for (const b of document.querySelectorAll('.orb')) orbBtns[b.dataset.orb] = b;
+const slotBox = $('#slots'), slots = [];
+for (let i = 0; i < 3; i++) {
+  const el = document.createElement('i'); el.className = 'slot';
+  el.img = document.createElement('img'); el.img.alt = ''; el.img.hidden = true;
+  el.nm = document.createElement('b'); el.nm.textContent = String(i + 1);
+  el.append(el.img, el.nm); slots.push(el); slotBox.append(el);
+}
+for (const s of SEALS) {
+  if (s.cast) continue;
+  const b = document.createElement('button'); b.className = 'seal'; b.dataset.seal = s.id; b.style.setProperty('--c', s.color);
+  b.setAttribute('aria-label', s.name + ' seal (key ' + s.key.toUpperCase() + ')');
+  const im = document.createElement('img'); im.src = 'assets/seals/' + s.id + '.svg'; im.alt = '';
+  const nm = document.createElement('span'); nm.textContent = s.name;
+  const k = document.createElement('kbd'); k.textContent = s.key.toUpperCase();
+  b.append(im, nm, k); sealBtns[s.id] = b; $('#seals').append(b);
+}
+/* three small seal letters, in order */
+function chipsOf(a, big) {
+  const box = document.createElement('span'); box.className = big ? 'chips' : 'dots';
+  a.seq.forEach((id, i) => {
+    const s = SEAL[id];
+    if (big) {
+      if (i) { const ar = document.createElement('span'); ar.className = 'arrow'; ar.textContent = '›'; box.append(ar); }
+      const c = document.createElement('span'); c.className = 'chip'; c.style.setProperty('--c', s.color);
+      const im = document.createElement('img'); im.src = 'assets/seals/' + id + '.svg'; im.alt = '';
+      const t = document.createElement('span'); t.textContent = s.name;
+      c.append(im, t); box.append(c);
+    } else { const d = document.createElement('i'); d.style.background = s.color; d.textContent = s.name[0]; box.append(d); }
+  });
+  return box;
+}
 { const c = document.createElement('canvas'); drawIcon(c, { id: 'none', color: '#8a7a5a' }); ICON.none = c; }
 for (const a of ABIL) {
   const b = document.createElement('button'); b.className = 'sp'; b.dataset.id = a.id; b.style.setProperty('--c', a.color);
-  const rec = recipeOf(a);
-  b.setAttribute('aria-label', a.name + ': ' + rec.map(o => ORB[o].name).join(', '));
+  b.setAttribute('aria-label', a.name + ': ' + a.seq.map(id => SEAL[id].name).join(', ') + ', then Tiger');
   const c = document.createElement('canvas'); drawIcon(c, a); ICON[a.id] = c;
-  const dots = document.createElement('span'); dots.className = 'dots';
-  for (const o of rec) { const i = document.createElement('i'); i.style.background = ORB[o].color; dots.append(i); }
-  b.append(c, dots); btns[a.id] = b; $('#book').append(b);
-  const nm = document.createElement('span'); nm.textContent = a.name; $('#recipes').append(dots.cloneNode(true), nm);
+  b.append(c, chipsOf(a)); btns[a.id] = b; $('#book').append(b);
 }
+/* the skill table: start card, seal guide and the side panel */
+function skillTable(box) {
+  for (const a of ABIL) {
+    const nm = document.createElement('span'); nm.className = 'nm';
+    const im = document.createElement('img'); im.src = 'assets/spell_' + a.id + '.webp'; im.alt = '';
+    const t = document.createElement('span'); t.textContent = a.name;
+    nm.append(im, t); box.append(nm, chipsOf(a, true));
+  }
+}
+function sealCards(box) {
+  for (const s of SEALS) {
+    const f = document.createElement('figure'); f.className = 'gcard' + (s.cast ? ' cast' : ''); f.dataset.seal = s.id; f.style.setProperty('--c', s.color);
+    const im = document.createElement('img'); im.src = 'assets/seals/' + s.id + '.svg'; im.alt = s.name + ' seal: ' + s.how;
+    const cap = document.createElement('figcaption');
+    const b = document.createElement('b'); b.textContent = s.name;
+    const k = document.createElement('kbd'); k.textContent = s.key.toUpperCase();
+    const p = document.createElement('p'); p.textContent = s.how;
+    b.append(k); cap.append(b, p); f.append(im, cap); box.append(f);
+  }
+}
+skillTable($('#recipes')); skillTable($('#guideTable')); skillTable($('#sideTable'));
+sealCards($('#guideCards')); sealCards($('#sideCards'));
+
+/* What the camera sees, for the readout and the guide cards. Called by seal-gestures.js. */
+const seen = { name: $('#seenName'), hint: $('#seenHint'), img: $('#seenImg'), bar: $('#seenBar'), last: '', card: null };
+function setSeen(o) {
+  o = o || {};
+  const s = SEAL[o.seal], key = (o.seal || '') + '|' + (o.title || '') + '|' + (o.hint || '');
+  if (key !== seen.last) {
+    seen.last = key;
+    seen.name.textContent = o.title || (s ? s.name : '…');
+    seen.hint.textContent = o.hint || '';
+    seen.img.hidden = !s; if (s) seen.img.src = 'assets/seals/' + s.id + '.svg';
+    for (const c of document.querySelectorAll('.gcard')) { c.classList.toggle('seeing', c.dataset.seal === o.seal); if (c.dataset.seal !== o.seal) c.style.setProperty('--p', 0); }
+  }
+  const p = Math.round((o.progress || 0) * 20) / 20;
+  if (seen.p !== p) {
+    seen.p = p; seen.bar.style.setProperty('--p', p);
+    for (const c of document.querySelectorAll('.gcard')) if (c.dataset.seal === o.seal) c.style.setProperty('--p', p);
+  }
+}
+
+/* Wide screens: the camera sits in the side panel, large. Phones: a small box over the battlefield. */
+const camBox = $('#camBox'), wideQ = window.matchMedia ? matchMedia('(min-width: 900px)') : null;
+function placeCam() {
+  const wide = !!(wideQ && wideQ.matches), home = wide ? $('#camSlot') : $('#stage');
+  if (camBox.parentElement !== home) home.append(camBox);
+}
+if (wideQ) { placeCam(); if (wideQ.addEventListener) wideQ.addEventListener('change', placeCam); }
+$('#camStart').onclick = () => $('#cam').click();
+
+/* The seal guide overlay (phones; wide screens show it beside the game) */
+let guideWasPaused = false;
+function openGuide() {
+  guideWasPaused = !!G.paused;
+  if (G.started && G.state !== 'over') G.paused = true;
+  ui.guide.hidden = false; $('#guideClose').focus();
+}
+function closeGuide() {
+  ui.guide.hidden = true;
+  if (G.started && G.state !== 'over' && ui.paused.hidden && !guideWasPaused) G.paused = false;
+}
+$('#guideBtn').onclick = openGuide; $('#guideOpen').onclick = openGuide; $('#guideClose').onclick = closeGuide;
+$('#pauseGuide').onclick = () => { ui.paused.hidden = true; openGuide(); guideWasPaused = false; };
 function rebuildIcons() {
   drawIcon(ICON.none, { id: 'none', color: '#8a7a5a' });
   for (const a of ABIL) drawIcon(ICON[a.id], a);
@@ -1520,9 +1721,10 @@ Input.register({
   id: 'buttons',
   start(emit) {
     this.go = el => {
-      const o = el.closest('.orb'), s = el.closest('.sp'), c = el.closest('#cast');
-      if (o) return emit({ orb: o.dataset.orb });
+      const o = el.closest('.seal'), s = el.closest('.sp'), c = el.closest('#cast'), x = el.closest('#clear');
+      if (o) return emit({ seal: o.dataset.seal });
       if (c) return emit({ invoke: true });
+      if (x) return emit({ clear: true });
       if (s) return emit(current() === s.dataset.id ? { invoke: true } : { recipe: s.dataset.id });
     };
     this.h = ev => { if (!ev.target.closest('button')) return; ev.preventDefault(); Snd.init(); this.go(ev.target); };
@@ -1536,9 +1738,11 @@ Input.register({
   start(emit) {
     this.h = ev => {
       if (ev.target.closest && ev.target.closest('button')) return;
-      const i = '123'.indexOf(ev.key);
-      if (i >= 0) emit({ orb: ORBS[i].id });
+      if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      const k = (ev.key || '').toLowerCase(), s = SEALS.find(x => x.key === k);
+      if (s) emit({ seal: s.id });
       else if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); emit({ invoke: true }); }
+      else if (ev.key === 'Backspace' || ev.key === 'Delete') { ev.preventDefault(); emit({ clear: true }); }
     };
     addEventListener('keydown', this.h);
   },
@@ -1546,8 +1750,9 @@ Input.register({
 });
 
 /* ---------------- screens ---------------- */
-function begin() { Snd.init(); newGame(); G.started = true; lastHp = ''; lastScore = -1; ui.wave.textContent = '0'; for (const o of [ui.start, ui.paused, ui.over, ui.upgrade]) o.hidden = true; }
+function begin() { Snd.init(); newGame(); G.started = true; lastHp = ''; lastScore = -1; lastSeals = ''; ui.wave.textContent = '0'; for (const o of [ui.start, ui.paused, ui.over, ui.upgrade, ui.guide]) o.hidden = true; }
 function setPause(p) {
+  if (!ui.guide.hidden) { closeGuide(); return; }
   if (!G.started || G.state === 'over') return;
   G.paused = p; ui.paused.hidden = !p; if (p) $('#resume').focus();
 }
@@ -1559,7 +1764,7 @@ calmTxt(); calmBtn.onclick = () => { calm = !calm; calmTxt(); try { localStorage
 ui.pause.onclick = () => setPause(!G.paused);
 ui.mute.onclick = () => { Snd.init(); Snd.muted = !Snd.muted; ui.mute.setAttribute('aria-pressed', String(Snd.muted)); };
 addEventListener('keydown', e => { if (e.key === 'p' || e.key === 'Escape') setPause(!G.paused); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) setPause(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && ui.guide.hidden) setPause(true); });
 ui.bestline.textContent = best ? 'Best score: ' + best : '';
 
 function resize() {
@@ -1587,9 +1792,9 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-window.Spellwall = { castAbility, addOrb, invoke, loadRecipe, Input, abilities: ABIL.map(a => a.id), orbs: ORBS.map(o => o.id), recipes: Object.fromEntries(ABIL.map(a => [a.id, recipeOf(a)])), state: () => G, view: () => ({ VW, VH, wallY, HZ }), setAim: p => { aimPt = p && Number.isFinite(p.x) && Number.isFinite(p.y) ? { x: p.x, y: p.y } : null; } };
+window.Spellwall = { castAbility, addSeal, clearSeals, invoke, loadRecipe, Input, current, abilities: ABIL.map(a => a.id), seals: SEALS.map(s => s.id), skills: ABIL.map(a => ({ id: a.id, name: a.name, seq: a.seq.slice() })), recipes: Object.fromEntries(ABIL.map(a => [a.id, a.seq.slice()])), state: () => G, view: () => ({ VW, VH, wallY, HZ }), setSeen, setAim: p => { aimPt = p && Number.isFinite(p.x) && Number.isFinite(p.y) ? { x: p.x, y: p.y } : null; } };
 }
 </script>
-<script type="module" src="gestures.js"></script>
+<script type="module" src="seal-gestures.js"></script>
 </body>
 </html>

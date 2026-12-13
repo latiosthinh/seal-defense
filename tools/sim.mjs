@@ -29,7 +29,10 @@ for (let i = 0; i < 60 * 60 * 25; i++) {
   if (G.hold) { els['#blesslist'].children[0].onclick(); }
   if (policy === 'spam' && i % 20 === 0) for (const id of ids) { const r = SW.castAbility(id); if (r.ok) casts[id] = (casts[id] || 0) + 1; }
   if (policy === 'target' && i % 30 === 0) { const r = SW.castAbility(ids[i/30 % ids.length], { target: { x: 200, y: 300 } }); if (r.ok) casts.t = (casts.t||0)+1; }
-  if (policy === 'orbs' && i % 25 === 0) { const k = (i / 25) % 4; if (k < 3) SW.addOrb(SW.orbs[Math.floor(Math.random() * 3)]); else { const r = SW.invoke(); if (r.ok) casts[G.orbs.join()] = (casts[G.orbs.join()] || 0) + 1; } }
+  // seals: random seal steps, Tiger every fourth; the sequence decides what (if anything) is cast
+  if (policy === 'seals' && i % 25 === 0) { const k = (i / 25) % 4; const steps = SW.seals.filter(x => x !== 'tiger'); if (k < 3) SW.addSeal(steps[Math.floor(Math.random() * steps.length)]); else { const id = SW.current(); const r = SW.addSeal('tiger'); if (r.ok) casts[id] = (casts[id] || 0) + 1; } }
+  // exact: spell each skill seal by seal, then Tiger
+  if (policy === 'exact' && i % 30 === 0) { const id = ids[Math.floor(i / 120) % ids.length], k = (i / 30) % 4; if (k < 3) SW.addSeal(SW.recipes[id][k]); else { if (SW.current() !== id) errors.push('sequence for ' + id + ' gave ' + SW.current()); const r = SW.invoke(); if (r.ok) casts[id] = (casts[id] || 0) + 1; } }
   if (policy === 'book' && i % 40 === 0) { const id = ids[(i / 40) % ids.length]; SW.loadRecipe(id); const r = SW.invoke(); if (r.ok) casts[id] = (casts[id] || 0) + 1; }
   maxWave = Math.max(maxWave, G.wave);
   if (G.state === 'over') { console.log('game over at frame', i, 'wave', G.wave, 'score', G.score); break; }
