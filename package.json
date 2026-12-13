@@ -2,7 +2,7 @@
   "name": "seal-defense",
   "version": "0.1.0",
   "private": true,
-  "description": "Spellwall: a portrait defense game where a sage mixes three orbs to cast spells. Hand-gesture control through the camera comes next.",
+  "description": "Invoker Spellwall: a portrait defense game where Invoker mixes Quas, Wex and Exort into ten spells to hold the Ancient. Hand-gesture control through the camera comes next.",
   "scripts": {
     "test": "node tools/sim.mjs www/index.html book && node tools/sim.mjs www/index.html orbs",
     "serve": "npx --yes http-server www -p 8080",
