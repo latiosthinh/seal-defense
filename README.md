@@ -38,7 +38,34 @@ Orbs you hold also power Invoker's bolts: each Quas slows the target and slowly 
 node tools/extract-assets.mjs "path\to\TINA_DOTA1_DesignPack_2026-12-12"
 ```
 
-## Input hook (for camera gestures)
+## Hand gestures (camera)
+Tap the hand button at the top, allow the camera, and hold your hand up to the front camera. A small preview in the corner shows what it sees.
+
+| Hand | Does |
+|---|---|
+| 1 finger up (index) | Quas orb |
+| 2 fingers (index, middle) | Wex orb |
+| 3 fingers (index, middle, ring) | Exort orb |
+| Open palm | Aim: a gold ring shows where the spell will land |
+| Fist | Cast the spell your three orbs make |
+
+Each pose counts once it is held for about a tenth of a second. To add the same orb twice, open your palm in between (for example 3 fingers, palm, 3 fingers). Keep your thumb tucked when counting fingers.
+
+Hand tracking runs on the phone with MediaPipe Hand Landmarker (`www/gestures.js`). The pose rules are in `www/gesture-core.js`; change `DEFAULT_MAP` there to remap poses.
+
+The camera only works in the Android app, on localhost, or on an https page. It doesn't work inside the claude.ai preview.
+
+To try it on a computer:
+
+```
+npm install
+npm run vendor
+npm run serve
+```
+
+Then open http://localhost:8080. `npm run vendor` copies the hand-tracking library and downloads its model (about 8 MB) into `www/vendor`, so it works offline. Without it, the game loads them from the public CDN.
+
+## Input hook
 Every input goes through one layer, so a gesture recognizer only has to send requests:
 
 - `{orb: 'quas' | 'wex' | 'exort'}` adds an orb
@@ -66,7 +93,7 @@ npm run android:sync
 npm run android:open
 ```
 
-This opens Android Studio, where you can run it on a phone or build an APK. Camera permission is added when gesture control lands.
+This opens Android Studio, where you can run it on a phone or build an APK. `android:add` also adds the camera permission, and `android:sync` copies the hand-tracking files into the app. The phone asks for camera permission the first time you tap the hand button.
 
 ## Tests
-`npm test` runs the game headless in Node for 25 minutes of play with two input styles and reports any errors.
+`npm test` checks the hand pose rules with made-up hands, runs the camera module with a fake camera and a scripted hand, and plays the game headless in Node for 25 minutes with two input styles, reporting any errors.
