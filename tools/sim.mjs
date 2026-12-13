@@ -12,10 +12,13 @@ function el(id) {
 const els = {};
 const document = { querySelector: s => (els[s] ||= el(s)), querySelectorAll: () => [], createElement: t => el(t), addEventListener() {}, hidden: false, documentElement: {} };
 let rafCb = null, now = 0;
+// SEED=n makes the run repeatable, so two versions of the game can be compared
+let seed = +process.env.SEED || 0; const SimMath = Object.create(Math);
+if (seed) SimMath.random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const sandbox = { document, window: null, console: { error: (...a) => errors.push(a.map(String).join(' ')), log: console.log },
   requestAnimationFrame: f => { rafCb = f; }, performance: { now: () => now }, setTimeout: (f) => { f(); return 1; }, clearTimeout() {},
   ResizeObserver: class { observe() {} }, localStorage: { getItem: () => null, setItem() {} }, addEventListener() {}, removeEventListener() {},
-  devicePixelRatio: 2, Math, JSON, Object, Array, Map, Set, String, Number, Promise, MessageEvent: { prototype: {} } };
+  devicePixelRatio: 2, Math: SimMath, JSON, Object, Array, Map, Set, String, Number, Promise, MessageEvent: { prototype: {} } };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(code, sandbox);
@@ -30,7 +33,7 @@ for (let i = 0; i < 60 * 60 * 25; i++) {
   if (policy === 'spam' && i % 20 === 0) for (const id of ids) { const r = SW.castAbility(id); if (r.ok) casts[id] = (casts[id] || 0) + 1; }
   if (policy === 'target' && i % 30 === 0) { const r = SW.castAbility(ids[i/30 % ids.length], { target: { x: 200, y: 300 } }); if (r.ok) casts.t = (casts.t||0)+1; }
   // seals: random seal steps, Tiger every fourth; the sequence decides what (if anything) is cast
-  if (policy === 'seals' && i % 25 === 0) { const k = (i / 25) % 4; const steps = SW.seals.filter(x => x !== 'tiger'); if (k < 3) SW.addSeal(steps[Math.floor(Math.random() * steps.length)]); else { const id = SW.current(); const r = SW.addSeal('tiger'); if (r.ok) casts[id] = (casts[id] || 0) + 1; } }
+  if (policy === 'seals' && i % 25 === 0) { const k = (i / 25) % 4; const steps = SW.seals.filter(x => x !== 'tiger'); if (k < 3) SW.addSeal(steps[Math.floor(SimMath.random() * steps.length)]); else { const id = SW.current(); const r = SW.addSeal('tiger'); if (r.ok) casts[id] = (casts[id] || 0) + 1; } }
   // exact: spell each skill seal by seal, then Tiger
   if (policy === 'exact' && i % 30 === 0) { const id = ids[Math.floor(i / 120) % ids.length], k = (i / 30) % 4; if (k < 3) SW.addSeal(SW.recipes[id][k]); else { if (SW.current() !== id) errors.push('sequence for ' + id + ' gave ' + SW.current()); const r = SW.invoke(); if (r.ok) casts[id] = (casts[id] || 0) + 1; } }
   if (policy === 'book' && i % 40 === 0) { const id = ids[(i / 40) % ids.length]; SW.loadRecipe(id); const r = SW.invoke(); if (r.ok) casts[id] = (casts[id] || 0) + 1; }
