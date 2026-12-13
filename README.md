@@ -57,7 +57,7 @@ Then open http://localhost:8080 and press **Start camera** (or the hand button a
 The camera only works in the Android app, on localhost, or on an https page. It doesn't work inside the claude.ai preview.
 
 ## Hand seals (camera)
-Face the camera with both hands in view and close together. Hold each seal until its bar fills (about a third of a second), then move to the next. The readout says which seal it sees, or what is wrong (one hand, hands apart, or which shapes it sees), and the guide card of that seal lights up.
+Face the camera with both hands in view and close together. Hold each seal until its bar fills (about a third of a second), then move to the next. The readout says which seal it sees, or what is wrong (one hand, hands apart, or which shapes it sees), and the guide card of that seal lights up. If it keeps seeing only one hand, leave a small gap between your hands: touching or overlapping hands are harder to track.
 
 Each seal is a pair of four simple hand shapes: a fist, two fingers up, an open hand pointing up, or a flat hand pointing sideways. The seals are inspired by the traditional zodiac hand seals but simplified so a single camera can tell them apart: real seals interlock the fingers, which hides them from the camera. Which hand makes which shape doesn't matter, so the seals work mirrored and for left-handed players.
 
