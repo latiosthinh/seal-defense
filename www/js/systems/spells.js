@@ -150,14 +150,14 @@ export const SPELL = {
   }
 };
 
-export function procSonic(n) {
+function procSonic(n) {
   const e = frontmost(); if (!e) return;
   for (const m of G.enemies) if (m.hp > 0 && Math.abs(m.x - e.x) < 130 && Math.abs(m.y - e.y) < 90) {
     hurt(m, 40 * n * G.mods.dmg, { col: '#ff8a7a' }); m.ky += 90 * n;
   }
   burst(e.x, e.y, '#ff5a4a', 22, 220, true); ringFx(e.x, e.y, 130, '#ff6a5a', 0.35); sfx('fire');
 }
-export function spellSplash(id) {
+function spellSplash(id) {
   const img = softArt('act_' + id);
   if (!img) return;
   const w = 300, h = w * img.height / img.width;

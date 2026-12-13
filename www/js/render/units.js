@@ -7,7 +7,7 @@ import { unitImg } from './art.js';
 import { additive, ell, glow, glowE, shadowAt } from './paint.js';
 
 
-export function drawUnit(img, type, x, y, r, opt) {
+function drawUnit(img, type, x, y, r, opt) {
   opt = opt || {};
   shadowAt(x, y + r * 0.95, r * (opt.fly ? 0.8 : 1.2) * (opt.scale || 1), r * (opt.fly ? 0.3 : 0.42) * (opt.scale || 1), opt.fly ? 0.35 : 0.55);
   ctx.globalAlpha = 1;

@@ -3,10 +3,10 @@ import { DPR, HZ, S, VH, VW, cvs, roadW, roadX, wallY } from '../core/view.js';
 import { PF } from './paint.js';
 
 export let bg = null, castle = null, fg = null, cracks = [];
-export function newLayer() { const c = document.createElement('canvas'); c.width = Math.max(1, cvs.width); c.height = Math.max(1, cvs.height); const x = c.getContext('2d'); x.setTransform(S * DPR, 0, 0, S * DPR, 0, 0); return [c, x]; }
+function newLayer() { const c = document.createElement('canvas'); c.width = Math.max(1, cvs.width); c.height = Math.max(1, cvs.height); const x = c.getContext('2d'); x.setTransform(S * DPR, 0, 0, S * DPR, 0, 0); return [c, x]; }
 
 export let fires = [];
-export function rock(b, x, y, s, R, col) {
+function rock(b, x, y, s, R, col) {
   col = col || '#b0a084';
   b.fillStyle = 'rgba(120,90,50,.35)'; b.beginPath(); b.ellipse(x + s * 0.2, y + s * 0.32, s * 1.15, s * 0.36, 0, 0, 6.283); b.fill();
   const n = 7, pts = [];
@@ -15,7 +15,7 @@ export function rock(b, x, y, s, R, col) {
   b.strokeStyle = 'rgba(255,240,210,.25)'; b.lineWidth = 0.8; b.beginPath(); b.moveTo(pts[3][0], pts[3][1]); for (let i = 4; i < 7; i++) b.lineTo(pts[i][0], pts[i][1]); b.stroke();
   if (R() < 0.5) { b.fillStyle = 'rgba(140,130,80,.5)'; b.beginPath(); b.ellipse(x - s * 0.2, y - s * 0.35, s * 0.45, s * 0.14, -0.2, 0, 6.283); b.fill(); }
 }
-export function deadTree(b, x, y, s, R) {
+function deadTree(b, x, y, s, R) {
   b.strokeStyle = '#6a5238'; b.lineCap = 'round';
   const br = (x, y, a, len, w, d) => {
     const x2 = x + Math.sin(a) * len, y2 = y - Math.cos(a) * len;
@@ -25,11 +25,11 @@ export function deadTree(b, x, y, s, R) {
   br(x, y, (R() - 0.5) * 0.3, s, s * 0.13, 4);
   b.fillStyle = '#6a5238'; b.beginPath(); b.ellipse(x, y, s * 0.16, s * 0.05, 0, 0, 6.283); b.fill();
 }
-export function skull(b, x, y, s) {
+function skull(b, x, y, s) {
   b.fillStyle = '#e8dcc0'; b.beginPath(); b.arc(x, y, s, 0, 6.283); b.fill(); b.fillRect(x - s * 0.55, y + s * 0.5, s * 1.1, s * 0.6);
   b.fillStyle = '#8a7450'; b.beginPath(); b.arc(x - s * 0.38, y + s * 0.05, s * 0.28, 0, 6.283); b.arc(x + s * 0.38, y + s * 0.05, s * 0.28, 0, 6.283); b.fill();
 }
-export function stuck(b, x, y, a, len, sword) {
+function stuck(b, x, y, a, len, sword) {
   const x2 = x + Math.sin(a) * len, y2 = y - Math.cos(a) * len;
   b.fillStyle = 'rgba(120,90,50,.35)'; b.beginPath(); b.ellipse(x + len * 0.3, y + 1, len * 0.4, 1.5, 0, 0, 6.283); b.fill();
   b.lineCap = 'round';
@@ -105,11 +105,11 @@ export function buildBg() {
   cracks = [];
   for (let i = 0; i < 12; i++) { const x = 44 + R() * 312, pts = [[x, wallY + 2]]; let cx = x, cy = wallY + 2; for (let k = 0; k < 4; k++) { cx += (R() - 0.5) * 14; cy += 6 + R() * 8; pts.push([cx, cy]); } cracks.push(pts); }
 }
-export function merlon(c, x, y, w, h) {
+function merlon(c, x, y, w, h) {
   PF(c, [[x, y], [x, y - h], [x + w, y - h], [x + w, y]], '#b8a080');
   c.fillStyle = '#d8c29a'; c.fillRect(x, y - h - 2, w, 3); c.fillStyle = 'rgba(120,90,50,.3)'; c.fillRect(x + w - 3, y - h, 3, h);
 }
-export function tower(c, cx, y) {
+function tower(c, cx, y) {
   const w = 40, top = y - 50;
   let g = c.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0); g.addColorStop(0, '#a08a68'); g.addColorStop(0.4, '#c2ab8c'); g.addColorStop(1, '#8a7258');
   c.fillStyle = g; c.fillRect(cx - w / 2, top, w, VH - top + 4);

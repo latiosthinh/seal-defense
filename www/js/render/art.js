@@ -14,7 +14,7 @@ export function art(name) {
   return img;
 }
 export const artOk = name => { const i = ART[name]; return !!(i && i._ok && i.naturalWidth > 0); };
-export const SOFT = new Map();
+const SOFT = new Map();
 export function softArt(name) {
   if (SOFT.has(name)) return SOFT.get(name);
   if (!artOk(name)) return null;

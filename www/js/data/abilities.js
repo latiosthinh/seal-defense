@@ -4,7 +4,7 @@ export const ORBS = [
   { id: 'exort', name: 'Exort', color: '#ff8a3a', bolt: '#ffad75', key: '3' }
 ];
 export const ORB = Object.fromEntries(ORBS.map(o => [o.id, o]));
-export const CODEO = { Q: 'quas', W: 'wex', E: 'exort' };
+const CODEO = { Q: 'quas', W: 'wex', E: 'exort' };
 
 /* seq: the three seals, in order. combo: the orbs Invoker holds once the
    skill is ready (Q quas, W wex, E exort); they power his bolts. */

@@ -9,7 +9,7 @@ import { addText, banner, part, shake, updFx } from './fx.js';
 import { updHero } from './hero.js';
 import { updAllies, updWalls } from './summons.js';
 
-export function startWave() {
+function startWave() {
   G.wave++;
   const w = G.wave, n = 6 + w * 3, q = [];
   for (let i = 0; i < n; i++) {
@@ -24,7 +24,7 @@ export function startWave() {
   banner('Wave ' + w, w % 5 === 0 ? 'The Thunder Lizard approaches' : (w > 8 ? 'Mega creeps' : ''));
   emit('wave', w); sfx('wave');
 }
-export function waveDone() {
+function waveDone() {
   G.state = 'break'; G.breakT = 3.2;
   const heal = Math.round(G.wallMax * 0.1); G.wall = Math.min(G.wallMax, G.wall + heal);
   addText(HX, wallY - 50, 'Ancient +' + heal, '#8cf0a0', 18);

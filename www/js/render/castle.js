@@ -7,7 +7,7 @@ import { softArt } from './art.js';
 import { additive, circle, dk, glow, glowE, lt, shadowAt } from './paint.js';
 import { cracks, fires } from './scenery.js';
 
-export function flame(x, y, s, t, seed) {
+function flame(x, y, s, t, seed) {
   for (const [col, k] of [['#b8361a', 1], ['#ff7a2a', 0.72], ['#ffd27a', 0.42]]) {
     ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x - 5 * s * k, y);
     for (let i = 0; i <= 4; i++) { const px = x + (-5 + i * 2.5) * s * k, h = (i % 2 ? 7 : 13) * s * k * (1 + Math.sin(t * 13 + i * 2.1 + seed) * 0.22); ctx.quadraticCurveTo(px - 1.2 * s * k, y - h * 0.5, px, y - h); }
@@ -60,7 +60,7 @@ export function drawCastleLive() {
   additive(() => glow(HX, y - 10, 70, G.castCol, G.cast > 0 ? 0.35 : 0.1));
   ctx.globalAlpha = 1;
 }
-export function drawOrb(x, y, r, col, a) {
+function drawOrb(x, y, r, col, a) {
   additive(() => { glow(x, y, r * 3.4, col, 0.55 * a); glow(x, y, r * 1.2, '#ffffff', 0.35 * a); });
   ctx.globalAlpha = a;
   const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, 0, x, y, r);

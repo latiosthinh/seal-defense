@@ -6,9 +6,9 @@ export function ell(x, y, rx, ry) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0
 export const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 export function mixc(h, o, t) { const a = rgb(h), b = rgb(o); return 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')'; }
 export const lt = (h, t) => mixc(h, '#ffffff', t), dk = (h, t) => mixc(h, '#000000', t);
-export const HEX = /^#[0-9a-f]{6}$/i;
-export const GC = new Map();
-export function glowTex(col) {
+const HEX = /^#[0-9a-f]{6}$/i;
+const GC = new Map();
+function glowTex(col) {
   let c = GC.get(col); if (c) return c;
   const key = col;
   if (!HEX.test(col)) { console.error('glow colour must be #rrggbb: ' + col); col = '#ffffff'; }
@@ -29,11 +29,11 @@ export function E(c, x, y, rx, ry, col, rot) {
   g.addColorStop(0, lt(col, 0.35)); g.addColorStop(0.55, col); g.addColorStop(1, dk(col, 0.45));
   c.fillStyle = g; c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, 6.283); c.fill();
 }
-export function G2(c, col, x0, y0, x1, y1, k) {
+function G2(c, col, x0, y0, x1, y1, k) {
   k = k == null ? 1 : k; const g = c.createLinearGradient(x0, y0, x1, y1);
   g.addColorStop(0, lt(col, 0.24 * k)); g.addColorStop(0.45, col); g.addColorStop(1, dk(col, 0.58 * k)); c.fillStyle = g; c.fill();
 }
-export function poly(c, pts) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); }
+function poly(c, pts) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); }
 export function PF(c, pts, col, k) {
   poly(c, pts); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const p of pts) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }

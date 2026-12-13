@@ -7,7 +7,7 @@ import { art } from '../render/art.js';
 import { $, ui } from './dom.js';
 import { chipsOf } from './hud.js';
 
-export function skillTable(box) {
+function skillTable(box) {
   for (const a of ABIL) {
     const nm = document.createElement('span'); nm.className = 'nm';
     const im = document.createElement('img'); im.src = 'assets/spell_' + a.id + '.webp'; im.alt = '';
@@ -15,7 +15,7 @@ export function skillTable(box) {
     nm.append(im, t); box.append(nm, chipsOf(a, true));
   }
 }
-export function sealCards(box) {
+function sealCards(box) {
   for (const s of SEALS) {
     const f = document.createElement('figure'); f.className = 'gcard' + (s.cast ? ' cast' : ''); f.dataset.seal = s.id; f.style.setProperty('--c', s.color);
     const im = document.createElement('img'); im.src = 'assets/seals/' + s.id + '.svg'; im.alt = s.name + ' seal: ' + s.how;
@@ -58,8 +58,8 @@ if (wideQ) { placeCam(); if (wideQ.addEventListener) wideQ.addEventListener('cha
 $('#camStart').onclick = () => $('#cam').click();
 
 /* The seal guide overlay (phones; wide screens show it beside the game) */
-export let guideWasPaused = false;
-export function openGuide() {
+let guideWasPaused = false;
+function openGuide() {
   guideWasPaused = !!G.paused;
   if (G.started && G.state !== 'over') G.paused = true;
   ui.guide.hidden = false; $('#guideClose').focus();

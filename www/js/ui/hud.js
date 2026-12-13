@@ -89,15 +89,15 @@ for (const a of ABIL) {
 }
 /* the skill table: start card, seal guide and the side panel */
 
-export function rebuildIcons() {
+function rebuildIcons() {
   drawIcon(ICON.none, { id: 'none', color: '#8a7a5a' });
   for (const a of ABIL) drawIcon(ICON[a.id], a);
   const cur = current(), d = castCv.getContext('2d');
   if (d && d.clearRect) { d.clearRect(0, 0, 96, 96); d.drawImage(ICON[cur || 'none'], 0, 0, 96, 96); }
 }
 
-export function fxEl(b, cls) { if (!b) return; b.classList.remove('cast', 'no'); void b.offsetWidth; b.classList.add(cls); }
-export function btnFx(id, cls) { fxEl(btns[id], cls); if (current() === id) fxEl(castBtn, cls); }
+function fxEl(b, cls) { if (!b) return; b.classList.remove('cast', 'no'); void b.offsetWidth; b.classList.add(cls); }
+function btnFx(id, cls) { fxEl(btns[id], cls); if (current() === id) fxEl(castBtn, cls); }
 
 let toastT = 0;
 export function toast(msg) { ui.toast.textContent = msg; ui.toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => ui.toast.classList.remove('on'), 900); }

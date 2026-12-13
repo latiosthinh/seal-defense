@@ -8,8 +8,8 @@ import { hurt } from './enemies.js';
 import { burst, part } from './fx.js';
 import { frontmost } from './targeting.js';
 
-export const orbCount = id => G.orbs.reduce((n, o) => n + (o === id), 0);
-export function boltCol() { let b = null, n = 0; for (const o of ORBS) { const k = orbCount(o.id); if (k > n) { n = k; b = o; } } return b ? b.bolt : '#7ff2e2'; }
+const orbCount = id => G.orbs.reduce((n, o) => n + (o === id), 0);
+function boltCol() { let b = null, n = 0; for (const o of ORBS) { const k = orbCount(o.id); if (k > n) { n = k; b = o; } } return b ? b.bolt : '#7ff2e2'; }
 export function updHero(dt) {
   G.cast = Math.max(0, G.cast - dt); G.ward -= dt; G.wallHit -= dt; G.alacrity = Math.max(0, G.alacrity - dt);
   G.orbPop = G.orbPop.map(v => Math.max(0, v - dt));

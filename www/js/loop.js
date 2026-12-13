@@ -7,7 +7,7 @@ import { updFx } from './systems/fx.js';
 import { update } from './systems/waves.js';
 import { syncUI } from './ui/hud.js';
 
-export function resize() {
+function resize() {
   if (!fitView()) return;
   buildBg(); buildCastle(); buildFg();
   if (G) { for (const w of G.walls) w.y = wallY - 120; for (const e of G.enemies) e.y = Math.min(e.y, wallY - e.r); }

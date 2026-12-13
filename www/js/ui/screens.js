@@ -6,7 +6,7 @@ import { $, ui } from './dom.js';
 import { closeGuide } from './guide.js';
 import { resetHud, toast } from './hud.js';
 
-export function showUpgrade() {
+function showUpgrade() {
   const pool = BLESS.slice().sort(() => Math.random() - 0.5).slice(0, 3);
   ui.blesslist.innerHTML = '';
   for (const b of pool) {
@@ -24,7 +24,7 @@ export function showUpgrade() {
 
 /* ---------------- screens ---------------- */
 export function begin() { Snd.init(); newGame(); G.started = true; resetHud(); ui.wave.textContent = '0'; for (const o of [ui.start, ui.paused, ui.over, ui.upgrade, ui.guide]) o.hidden = true; }
-export function setPause(p) {
+function setPause(p) {
   if (!ui.guide.hidden) { closeGuide(); return; }
   if (!G.started || G.state === 'over') return;
   G.paused = p; ui.paused.hidden = !p; if (p) $('#resume').focus();

@@ -7,12 +7,12 @@ import { SEAL } from '../data/seals.js';
 import { burst } from './fx.js';
 import { castAbility } from './spells.js';
 
-export function canAct() { return G && G.started && G.state !== 'over' && !G.paused && !G.hold; }
-export function orbFx(id) {
+function canAct() { return G && G.started && G.state !== 'over' && !G.paused && !G.hold; }
+function orbFx(id) {
   const o = ORB[id]; burst(HX, wallY - 74, o.color, 10, 70, true); sfx('orb');
 }
 /* A ready skill sets the orbs Invoker holds, which power his bolts. */
-export function stance(id) { G.orbs = recipeOf(AMAP[id]); G.orbPop = [0.25, 0.25, 0.25]; }
+function stance(id) { G.orbs = recipeOf(AMAP[id]); G.orbPop = [0.25, 0.25, 0.25]; }
 export function addSeal(id, opts) {
   const s = SEAL[id]; if (!s) return { ok: false, reason: 'unknown' };
   if (s.cast) return invoke(opts);

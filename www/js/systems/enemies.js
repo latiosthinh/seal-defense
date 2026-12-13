@@ -27,7 +27,7 @@ export function hurt(e, d, o) {
   else { e.flash = 0.1; e.sq = 0.18; addText(e.x + rand(-6, 6), e.y - e.r - 6, Math.round(d), o.col || '#fff', d >= 100 ? 19 : 14); }
   if (e.hp <= 0) kill(e);
 }
-export function kill(e) {
+function kill(e) {
   G.score += Math.round(e.score * (1 + G.wave * 0.1)); G.kills++;
   burst(e.x, e.y, e.col, e.type === 'boss' ? 70 : 14, e.type === 'boss' ? 260 : 140);
   burst(e.x, e.y, '#2a2018', 6, 80);
@@ -36,7 +36,7 @@ export function kill(e) {
   if (e.type === 'brute') hitstop(0.05);
   if (e.type === 'boss') { shake(14); hitstop(0.12); G.flash = 0.2; sfx('boom'); addText(e.x, e.y - 40, 'Thunder Lizard slain', '#ffd84a', 20); }
 }
-export function strike(e, t) {
+function strike(e, t) {
   e.hit = 0.22;
   if (t === 'wall') {
     G.wall -= e.dmg * (G.ward > 0 ? 0.5 : 1); G.wallHit = 0.2;
