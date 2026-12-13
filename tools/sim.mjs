@@ -46,3 +46,4 @@ for (let i = 0; i < 60 * 60 * 25; i++) {
 const G = SW.state();
 console.log(JSON.stringify({ policy, maxWave, state: G.state, wall: Math.round(G.wall), score: G.score, enemies: G.enemies.length, parts: G.parts.length, fx: G.fx.length, casts, calls }));
 console.log('ERRORS', errors.slice(0, 6));
+if (errors.length) process.exitCode = 1;

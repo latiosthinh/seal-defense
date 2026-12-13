@@ -29,7 +29,7 @@ export async function makePage() {
   const cam = { stopped: 0 };
   sandbox.navigator = { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [{ stop() { cam.stopped++; } }] }) } };
   Math.random = SeededMath.random;
-  console.error = (...a) => errors.push(a.map(String).join(' '));
+  console.error = (...a) => errors.push(a.map(x => process.env.STACK && x && x.stack ? x.stack : String(x)).join(' '));
   // the fake detector is set before the modules load; it reads page.script
   let page;
   sandbox.__sealDetectorLoader = async () => ({ detect: async () => { page.detections++; return fake(page.script.shift()); } });
