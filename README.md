@@ -55,7 +55,7 @@ Press **Practice the seals** on the start screen. There are no enemies. It has t
 The camera, and what you do in practice, never touch the game. Close practice (or press Escape) to go back to the start screen.
 
 ## Play on the web
-The game is `www/index.html` plus `www/assets/`. Serve the folder:
+The game is the `www` folder: `index.html`, the style sheets in `www/css`, the code in `www/js` and the art in `www/assets`. There is no build step. Serve the folder:
 
 ```
 npm run serve
@@ -80,10 +80,42 @@ Face the camera with both hands in front of your chest, about a forearm away, so
 
 Recognition uses a small image detector trained on photos of these seals: the YOLOX-Nano model from [NARUTO-HandSignDetection](https://github.com/Kazuhito00/NARUTO-HandSignDetection) by Kazuhito Takahashi (MIT license, see `www/models/README.md`). It runs on the device with ONNX Runtime Web, reads each frame as a whole picture of both hands, and gives a score for each of the twelve seals plus a clap. It's needed because real seals lace and hide the fingers, which hand-landmark trackers can't follow. Its author notes that Rat and Boar can be confused, and that some backgrounds and clothes cause misses: a plain background and good light help.
 
-The code is split so the rules can be tested in Node: `www/seal-core.js` holds the seal list, turns a frame into the model's input, decodes its output, decides which seal it is (`readSeal`, at least 60% sure) and does the hold-to-confirm (`SealTracker`). `www/seal-detector.js` loads the model and `www/seal-gestures.js` runs the camera, draws the box and the hold bar, and sends seals to the game.
+The code is split so the rules can be tested in Node: `www/js/seal/seal-core.js` holds the seal list, turns a frame into the model's input, decodes its output, decides which seal it is (`readSeal`, at least 60% sure) and does the hold-to-confirm (`SealTracker`). `www/js/seal/seal-detector.js` loads the model and `www/js/seal/seal-gestures.js` runs the camera, draws the box and the hold bar, and sends seals to the game.
 
 ## Engine
 The game is plain HTML, canvas and JavaScript, packaged for Android with Capacitor. The same `www` folder is the web build and the Android app, so there is no engine to switch. The camera and the hand tracking work the same way in both.
+
+## Code layout
+The code is plain ES modules that the browser loads directly, with no bundler. `www/index.html` holds only the markup and loads `js/main.js`.
+
+```
+www/
+  index.html          markup only
+  css/game.css        the game screen, panel and overlays
+  css/practice.css    practice mode
+  js/
+    main.js           entry: the game, then the camera and practice modules
+    game.js           wires input to the rules and starts the loop
+    loop.js           sizing and the frame loop
+    api.js            window.Spellwall, the game's public face
+    audio.js          sound effects
+    data/             seals, skills, creeps and blessings (no logic)
+    core/             game state, view size, input layer, events, helpers
+    systems/          the rules: seal sequence, spells, hero, creeps, summons, waves, effects
+    render/           canvas drawing: scenery, castle, units, effects, the frame
+    ui/               the HUD, guide, buttons and keys, start, pause, blessing and game over screens
+    seal/             camera hand seals: seal rules, the detector, the camera module
+    practice/         practice mode: its rules and its screen
+```
+
+A few rules keep it easy to change:
+
+- The rules in `systems/` never touch the page. They change the game state in `core/state.js` and send events (`core/events.js`) such as `toast`, `wave`, `upgrade` and `over`, which `ui/` listens to.
+- Each shared value has one owner that sets it: the game state in `core/state.js`, the view size in `core/view.js`, the background layers in `render/scenery.js`. Other modules read them.
+- `data/seals.js` builds on the seal list in `seal/seal-core.js`, so there is one list of seals.
+- The camera and practice modules use the game only through `api.js`.
+
+`npm run lint` checks the code with ESLint (run `npm install` first).
 
 ## Android app (Capacitor)
 The camera needs the game to run as an app or from an https page. To build an Android app:
@@ -132,4 +164,8 @@ node tools/extract-assets.mjs "path\to\TINA_DOTA1_DesignPack_2026-12-12"
 - `tools/seal-wiring-test.mjs`: plays seals from a fake camera through the camera module into the real game: skills cast in order and only in order, short holds and unsure readings add nothing, a clap clears.
 - `tools/detector-test.mjs`: checks the model file, and when ONNX Runtime Web is installed, runs the real model on blank and noisy frames to check it sees no seal there.
 - `tools/practice-test.mjs`: the practice rules, then practice mode on a fake page: a seal, a skill, a whole drill with one step left to time out, and that the game is untouched.
-- `tools/sim.mjs`: plays the game headless for 25 minutes with three input styles and reports any errors.
+- `tools/input-test.mjs`: the keyboard and the panel buttons, including seal keys while a button has focus and clicks from a screen reader.
+- `tools/rules-test.mjs`: the game rules: the seal sequence, cooldowns, damage, pause, waves and the repair between them, blessings, game over and the best score, and the input layer.
+- `tools/sim.mjs`: plays the game headless for 25 minutes with three input styles and fails on any error. `SEED=7 node tools/sim.mjs book` makes a run repeatable, which is how the module split was checked: every seeded run printed exactly what it printed before.
+
+The tests load the real modules from `www/js` on a fake page (`tools/globals.mjs`, `tools/harness.mjs`), so they need no browser.
