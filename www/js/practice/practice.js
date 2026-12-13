@@ -5,9 +5,8 @@
    with a time limit on each, and a score at the end.
    The camera keeps running when you leave, so you can go straight into a game. */
 import { Practice, sealStep, skillStep, drillSteps, DRILL_STEP_MS } from './practice-core.js';
-import { LOOKALIKES, RELEASE, CAST_SEAL, nameOf } from './seal-core.js';
-
-const SW = window.Spellwall;
+import { LOOKALIKES, RELEASE, CAST_SEAL, nameOf } from '../seal/seal-core.js';
+import { Spellwall as SW } from '../api.js';
 const $ = s => document.querySelector(s);
 const SEALS = SW.sealInfo, SKILLS = SW.skills, BY = Object.fromEntries(SEALS.map(s => [s.id, s]));
 const ui = {

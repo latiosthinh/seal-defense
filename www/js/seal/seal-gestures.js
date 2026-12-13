@@ -10,14 +10,14 @@
    An unfinished sequence also clears itself after a few seconds without a
    new seal. Practice mode borrows the camera with setListener(): while a
    listener is set, seals go to it and not to the game. */
-import { readSeal, SealTracker, SEALS, CAST_SEAL, RELEASE, nameOf } from './seal-core.js';
+import { readSeal, SealTracker, CAST_SEAL, RELEASE, nameOf } from './seal-core.js';
+import { Spellwall as SW } from '../api.js';
 
 const IDLE_CLEAR_MS = 6000;
 const MIN_GAP_MS = 50;                 // at most ~20 detections a second
 const STATE_TITLE = { none: 'No hands', unsure: 'Not sure', unknown: 'Not a seal' };
-const COLOR = Object.fromEntries((window.Spellwall.sealInfo || []).map(s => [s.id, s.color]));
 
-const SW = window.Spellwall;
+const COLOR = Object.fromEntries(SW.sealInfo.map(s => [s.id, s.color]));
 const $ = s => document.querySelector(s);
 const btn = $('#cam'), box = $('#camBox'), video = box.querySelector('video'), cv = box.querySelector('canvas'), label = $('#camLabel');
 const cx = cv.getContext('2d');

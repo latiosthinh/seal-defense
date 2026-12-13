@@ -14,7 +14,7 @@ by Kazuhito Takahashi, copied unchanged (SHA-256
 
 The author trained it on about 10,000 photos and notes that Rat and Boar
 can be confused, and that some backgrounds and clothes cause misses.
-`www/seal-core.js` decodes the output; `www/seal-detector.js` runs it.
+`www/js/seal/seal-core.js` decodes the output; `www/js/seal/seal-detector.js` runs it.
 
 ## License
 

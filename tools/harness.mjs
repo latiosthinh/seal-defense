@@ -1,14 +1,9 @@
 // A fake page for running the game and its camera modules in Node: canvas and
 // DOM stubs, a fake camera (640x480 at 30 frames a second) and a fake seal
 // detector that plays a script. Used by seal-wiring-test and practice-test.
-import fs from 'fs'; import vm from 'vm'; import path from 'path'; import { fileURLToPath } from 'url';
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const strip = s => s.replace(/^import [^;]*;$/gm, '').replace(/^export /gm, '');
+import { install, loadGame } from './globals.mjs';
 
-export async function makePage({ practice = false } = {}) {
-  const html = read('www/index.html');
-  const game = html.split('<script>')[1].split('</script>')[0];
+export async function makePage() {
   const errors = [];
   const ctx = new Proxy({}, { get(t, k) { if (k in t) return t[k]; if (k === 'createLinearGradient' || k === 'createRadialGradient') return () => ({ addColorStop() {} }); if (k === 'measureText') return t => ({ width: String(t).length * 8 }); return () => {}; }, set(t, k, v) { t[k] = v; return true; } });
   function el(id) {
@@ -23,23 +18,23 @@ export async function makePage({ practice = false } = {}) {
   const document = { querySelector: s => (els[s] ||= el(s)), querySelectorAll: () => [], createElement: t => el(t), addEventListener() {}, hidden: false };
   let queue = [], now = 0, intervals = [];
   // the game rolls dice for spawns; seed them so every run plays the same battle
-  let seed = 12345; const SeededMath = Object.create(Math); SeededMath.random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  let seed = 12345; const SeededMath = {}; SeededMath.random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const keyListeners = [];
-  const sandbox = { document, console: { error: (...a) => errors.push(a.map(String).join(' ')), log: console.log },
+  const sandbox = { document,
     requestAnimationFrame: f => { queue.push(f); }, performance: { now: () => now }, setTimeout: f => { f(); return 1; }, clearTimeout() {},
     setInterval: f => { intervals.push(f); return intervals.length; }, clearInterval: id => { if (id) intervals[id - 1] = null; },
     ResizeObserver: class { observe() {} }, localStorage: { m: {}, getItem(k) { return this.m[k] ?? null; }, setItem(k, v) { this.m[k] = String(v); } },
     addEventListener: (t, f) => { if (t === 'keydown') keyListeners.push(f); }, removeEventListener() {},
-    devicePixelRatio: 2, isSecureContext: true, Math: SeededMath, JSON, Object, Array, Map, Set, String, Number, Promise, Error, MessageEvent: { prototype: {} } };
-  sandbox.window = sandbox;
+    devicePixelRatio: 2, isSecureContext: true, matchMedia: undefined };
   const cam = { stopped: 0 };
   sandbox.navigator = { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [{ stop() { cam.stopped++; } }] }) } };
-  vm.createContext(sandbox);
-  vm.runInContext(game, sandbox);
-  // modules share their exports at the top; each module's own code runs in a block
-  let code = strip(read('www/seal-core.js')) + '\n{' + strip(read('www/seal-gestures.js')) + '\n}';
-  if (practice) code = strip(read('www/practice-core.js')) + '\n' + code + '\n{' + strip(read('www/practice.js')) + '\n}';
-  vm.runInContext(code, sandbox);
+  Math.random = SeededMath.random;
+  console.error = (...a) => errors.push(a.map(String).join(' '));
+  // the fake detector is set before the modules load; it reads page.script
+  let page;
+  sandbox.__sealDetectorLoader = async () => ({ detect: async () => { page.detections++; return fake(page.script.shift()); } });
+  install(sandbox);
+  await loadGame();
 
   // the fake detector: each script entry is a seal id, 'none', 'unsure' (a weak Ram), 'clap' or 'unknown'
   const CLS = Object.fromEntries(['rat', 'ox', 'tiger', 'hare', 'dragon', 'snake', 'horse', 'ram', 'monkey', 'bird', 'dog', 'boar', 'clap', 'unknown'].map((k, i) => [k, i]));
@@ -49,10 +44,9 @@ export async function makePage({ practice = false } = {}) {
     const scores = Array(16).fill(0.01); scores[cls] = score;
     return [{ box: [200, 150, 440, 400], score, cls, scores }];
   };
-  const page = { sandbox, els, errors, cam, script: [], detections: 0, SW: sandbox.Spellwall, keyListeners, get now() { return now; } };
+  page = { sandbox, els, errors, cam, script: [], detections: 0, SW: globalThis.Spellwall, keyListeners, get now() { return now; } };
   const video = els['#camBox'].querySelector('video');
   Object.assign(video, { readyState: 4, currentTime: 0, videoWidth: 640, videoHeight: 480, play: async () => {} });
-  sandbox.__sealDetectorLoader = async () => ({ detect: async () => { page.detections++; return fake(page.script.shift()); } });
   const flush = async () => { for (let i = 0; i < 4; i++) await Promise.resolve(); };
   // 30 camera frames a second; the detector runs at most every 50 ms, so on every other frame
   page.step = async n => {

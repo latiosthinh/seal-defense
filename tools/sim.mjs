@@ -1,6 +1,7 @@
-import fs from 'fs'; import vm from 'vm';
-const html = fs.readFileSync(process.argv[2], 'utf8');
-const code = html.split('<script>')[1].split('</script>')[0];
+// Plays the game headless for up to 25 minutes of game time with one input
+// policy (book, exact, seals, spam or target) and prints how far it got.
+// Usage: SEED=7 node tools/sim.mjs book
+import { install, loadGame } from './globals.mjs';
 const errors = []; let calls = 0;
 const ctxProxy = new Proxy({}, { get(t, k) { if (k in t) return t[k]; if (k === 'createLinearGradient' || k === 'createRadialGradient') return () => ({ addColorStop() {} }); return (...a) => { calls++; if ((k==='ellipse' && (a[2]<0||a[3]<0)) || (k==='arc' && a[2]<0) || (k==='createRadialGradient' && (a[2]<0||a[5]<0))) errors.push('negative radius in '+k); for (const v of a) if (typeof v === 'number' && !Number.isFinite(v)) errors.push('non-finite arg to ' + String(k)); }; }, set(t, k, v) { t[k] = v; return true; } });
 function el(id) {
@@ -13,19 +14,20 @@ const els = {};
 const document = { querySelector: s => (els[s] ||= el(s)), querySelectorAll: () => [], createElement: t => el(t), addEventListener() {}, hidden: false, documentElement: {} };
 let rafCb = null, now = 0;
 // SEED=n makes the run repeatable, so two versions of the game can be compared
-let seed = +process.env.SEED || 0; const SimMath = Object.create(Math);
-if (seed) SimMath.random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-const sandbox = { document, window: null, console: { error: (...a) => errors.push(a.map(String).join(' ')), log: console.log },
+let seed = +process.env.SEED || 0; const SimMath = { random: Math.random };
+if (seed) Math.random = SimMath.random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const sandbox = { document,
   requestAnimationFrame: f => { rafCb = f; }, performance: { now: () => now }, setTimeout: (f) => { f(); return 1; }, clearTimeout() {},
+  setInterval: () => 0, clearInterval() {},
   ResizeObserver: class { observe() {} }, localStorage: { getItem: () => null, setItem() {} }, addEventListener() {}, removeEventListener() {},
-  devicePixelRatio: 2, Math: SimMath, JSON, Object, Array, Map, Set, String, Number, Promise, MessageEvent: { prototype: {} } };
-sandbox.window = sandbox;
-vm.createContext(sandbox);
-vm.runInContext(code, sandbox);
-const SW = sandbox.Spellwall;
+  devicePixelRatio: 2, matchMedia: undefined, navigator: {} };
+console.error = (...a) => errors.push(a.map(String).join(' '));
+install(sandbox);
+await loadGame();
+const SW = globalThis.Spellwall;
 els['#go'].onclick();
 const ids = SW.abilities; let maxWave = 0, casts = {}, step = 1000 / 60;
-const policy = process.argv[3] || 'book';
+const policy = process.argv.slice(2).find(a => !a.endsWith('.html')) || 'book';
 for (let i = 0; i < 60 * 60 * 25; i++) {
   now += step; rafCb(now);
   const G = SW.state();

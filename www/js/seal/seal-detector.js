@@ -11,15 +11,17 @@
 import { decodeDetections, letterbox, toInput, INPUT_SIZE } from './seal-core.js';
 
 const ORT_VER = '1.31.1';
-const RUNTIMES = ['./vendor/ort/', `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VER}/dist/`];
-const MODEL = './models/seal-yolox-nano.onnx';
+// the app's root folder (www), worked out from this file, so the page's address doesn't matter
+const ROOT = new URL('../../', import.meta.url);
+const RUNTIMES = [new URL('vendor/ort/', ROOT).href, `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VER}/dist/`];
+const MODEL = new URL('models/seal-yolox-nano.onnx', ROOT).href;
 
 async function loadRuntime() {
   let err;
   for (const base of RUNTIMES) {
     try {
       const ort = await import(base + 'ort.wasm.min.mjs');
-      ort.env.wasm.wasmPaths = new URL(base, location.href).href;
+      ort.env.wasm.wasmPaths = base;
       // threads need a cross-origin isolated page; one thread is fine for this small model
       ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
       return ort;

@@ -1,8 +1,8 @@
-// Checks practice mode: the step rules in www/practice-core.js, then the
+// Checks practice mode: the step rules in www/js/practice/practice-core.js, then the
 // practice screen in a fake page with a fake camera: free practice of a seal
 // and of a skill, the drill with its time limit, and that practice never
 // touches the game.
-import { Practice, sealStep, skillStep, drillSteps, shuffle, DRILL_STEP_MS } from '../www/practice-core.js';
+import { Practice, sealStep, skillStep, drillSteps, shuffle, DRILL_STEP_MS } from '../www/js/practice/practice-core.js';
 import { makePage } from './harness.mjs';
 
 let fails = 0, runs = 0;
@@ -43,7 +43,7 @@ check(r.hit === 2 && r.total === 3 && r.seals.hit === 1 && r.seals.total === 2 &
 check(p.push('rat', 2100).type === 'idle' && p.tick(99999) === null, 'nothing happens after the drill');
 
 /* ---- the practice screen ---- */
-const page = await makePage({ practice: true });
+const page = await makePage();
 const { els, SW, play, gap, errors } = page;
 const t = id => els[id].textContent;
 els['#practiceOpen'].onclick();

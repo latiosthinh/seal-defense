@@ -4,7 +4,7 @@
 // no seal, and how long a frame takes. Needs `npm install` (or ORT_DIR set to
 // an onnxruntime-web dist folder); skips with a note when it isn't there.
 import fs from 'fs'; import path from 'path'; import crypto from 'crypto'; import { fileURLToPath, pathToFileURL } from 'url';
-import { letterbox, toInput, decodeDetections, readSeal, INPUT_SIZE } from '../www/seal-core.js';
+import { letterbox, toInput, decodeDetections, readSeal, INPUT_SIZE } from '../www/js/seal/seal-core.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = process.env.ORT_DIR || path.join(root, 'node_modules/onnxruntime-web/dist');

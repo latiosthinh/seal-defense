@@ -1,10 +1,11 @@
-// Checks www/seal-core.js: decoding the detector's raw output, reading a seal
+// Checks www/js/seal/seal-core.js: decoding the detector's raw output, reading a seal
 // from the boxes, the hold-to-confirm tracker, and that the seal list and the
 // game's skill table agree and avoid look-alike traps.
-import fs from 'fs'; import path from 'path'; import vm from 'vm'; import { fileURLToPath } from 'url';
-import { SEALS, CAST_SEAL, RELEASE, CLASS_IDS, LOOKALIKES, letterbox, toInput, decodeDetections, readSeal, SealTracker, nameOf } from '../www/seal-core.js';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+import { SEALS as GAME_SEALS } from '../www/js/data/seals.js';
+import { ABIL } from '../www/js/data/abilities.js';
+import { SEALS, CAST_SEAL, RELEASE, CLASS_IDS, LOOKALIKES, letterbox, toInput, decodeDetections, readSeal, SealTracker, nameOf } from '../www/js/seal/seal-core.js';
+
 let fails = 0, runs = 0;
 const check = (ok, what) => { runs++; if (!ok) { fails++; if (fails < 25) console.log('FAIL', what); } };
 const near = (a, b, e = 1e-3) => Math.abs(a - b) < e;
@@ -19,10 +20,7 @@ check(CAST_SEAL === 'tiger' && SEALS.some(s => s.id === CAST_SEAL), 'Tiger casts
 check(SEALS.every(s => s.how && s.kanji && s.name), 'every seal has a name, kanji and how-to');
 
 /* ---- the game's seals and skills agree with the core and avoid traps ---- */
-const html = fs.readFileSync(path.join(root, 'www/index.html'), 'utf8');
-const sealsSrc = html.slice(html.indexOf('const SEALS = ['), html.indexOf('const SEAL = '));
-const ablSrc = html.slice(html.indexOf('const ABIL = ['), html.indexOf('const SEQ = '));
-const sb = {}; vm.createContext(sb); vm.runInContext(sealsSrc.replace('const SEALS', 'this.SEALS') + ablSrc.replace('const ABIL', 'this.ABIL'), sb);
+const sb = { SEALS: GAME_SEALS, ABIL };
 check(sb.SEALS.map(s => s.id + s.key).join() === SEALS.map(s => s.id + s.key).join(), 'game and core list the same seals and keys');
 check(sb.SEALS.filter(s => s.cast).map(s => s.id).join() === CAST_SEAL, 'game marks only Tiger as cast');
 const steps = new Set(SEALS.map(s => s.id).filter(s => s !== CAST_SEAL));
