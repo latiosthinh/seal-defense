@@ -26,8 +26,11 @@ Input.register({
   id: 'keys',
   start(emit) {
     this.h = ev => {
-      if (ev.target.closest && ev.target.closest('button')) return;
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      // a focused button (Mute, Screen shake...) keeps Space and Enter for itself,
+      // but the seal letters and Backspace still work
+      const onButton = ev.target.closest && ev.target.closest('button');
+      if (onButton && (ev.key === ' ' || ev.key === 'Enter')) return;
       const k = (ev.key || '').toLowerCase(), s = SEALS.find(x => x.key === k);
       if (s) emit({ seal: s.id });
       else if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); emit({ invoke: true }); }
