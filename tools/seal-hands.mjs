@@ -14,7 +14,7 @@ const FING = [
 /**
  * One hand, palm toward the camera.
  * up: [index, middle, ring, pinky] straight (1) or curled (0)
- * thumb: 'out' (spread) or 'in' (tucked over the fingers)
+ * thumb: 'out' (spread), 'side' (held against the index finger) or 'in' (tucked over the fingers)
  * angle: where the fingers point, in degrees (90 = up, 0 = right, 180 = left)
  * flip: mirror the hand so the thumb is on the other side
  * size: palm length, at: palm position
@@ -23,6 +23,7 @@ export function makeHand({ up = [1, 1, 1, 1], thumb = 'out', angle = 90, flip = 
   const p = Array(21);
   p[0] = [0, 0];
   if (thumb === 'out') { p[1] = [-0.3, -0.22]; p[2] = [-0.55, -0.4]; p[3] = [-0.75, -0.58]; p[4] = [-0.9, -0.76]; }
+  else if (thumb === 'side') { p[1] = [-0.3, -0.22]; p[2] = [-0.5, -0.45]; p[3] = [-0.6, -0.66]; p[4] = [-0.66, -0.86]; }
   else { p[1] = [-0.3, -0.22]; p[2] = [-0.5, -0.42]; p[3] = [-0.38, -0.62]; p[4] = [-0.15, -0.68]; }
   FING.forEach((f, i) => {
     const k = 5 + i * 4, [mx, my] = f.mcp;
@@ -58,9 +59,9 @@ export const SEAL_HANDS = {
   snake: [{ ...FIST, flip: false, off: [0.48, 0] }, { ...FIST, flip: true, off: [-0.48, 0] }],
   bird: [{ ...PALM, flip: false, off: [0.8, 0], angle: 100 }, { ...PALM, flip: true, off: [-0.8, 0], angle: 80 }],
   ram: [{ ...TWO, flip: false, off: [0, -0.55] }, { ...FIST, flip: true, off: [0.05, 0.55], angle: 90 }],
-  dog: [{ ...PALM, thumb: 'in', flip: false, off: [-0.35, -0.5], angle: 0 }, { ...FIST, flip: true, off: [0.1, 0.55] }],
-  ox: [{ ...PALM, thumb: 'in', flip: false, off: [-0.45, -0.48], angle: 0 }, { ...PALM, thumb: 'in', flip: true, off: [0.45, 0.48], angle: 180 }],
-  tiger: [{ ...TWO, flip: false, off: [0.45, 0] }, { ...TWO, flip: true, off: [-0.45, 0] }],
+  dog: [{ ...PALM, thumb: 'side', flip: false, off: [-0.35, -0.45], angle: 0 }, { ...FIST, flip: true, off: [0.2, 0.95] }],
+  ox: [{ ...PALM, thumb: 'side', flip: false, off: [-0.45, -0.48], angle: 0 }, { ...PALM, thumb: 'side', flip: true, off: [0.45, 0.48], angle: 180 }],
+  tiger: [{ ...TWO, flip: false, off: [0.6, 0] }, { ...TWO, flip: true, off: [-0.6, 0] }],
   release: [{ ...PALM, flip: false, off: [0, 0] }]
 };
 
