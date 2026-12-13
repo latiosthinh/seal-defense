@@ -104,4 +104,6 @@ export function toast(msg) { ui.toast.textContent = msg; ui.toast.classList.add(
 
 on('toast', toast);
 on('fx', ({ el, id, cls }) => el === 'seal' ? fxEl(sealBtns[id], cls) : el === 'cast' ? fxEl(castBtn, cls) : btnFx(id, cls));
-on('art', rebuildIcons);
+// art arrives one picture at a time; redraw the icons once per frame, not once per picture
+let iconsDue = false;
+on('art', () => { if (iconsDue) return; iconsDue = true; requestAnimationFrame(() => { iconsDue = false; rebuildIcons(); }); });
