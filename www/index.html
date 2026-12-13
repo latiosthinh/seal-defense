@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Invoker: Spellwall</title>
-<meta name="claude:search" content="Invoker Spellwall is a defense game for the web and Android phones in a Dota 1 look. Invoker the Magus of Elements stands on the Ancient wall and weaves hand seals, Snake, Bird, Ram, Dog, Ox and Tiger, into ten skills: three seals in exact order ready a skill and Tiger casts it. Skills: Cold Snap, Ghost Walk, Ice Wall, EMP, Tornado, Alacrity, Sun Strike, Forge Spirit, Chaos Meteor and Deafening Blast, against waves of creeps and a Thunder Lizard. Play by touch, keyboard or two-hand seals through the camera, with a seal guide beside the battlefield on wide screens.">
+<meta name="claude:search" content="Invoker Spellwall is a defense game for the web and Android phones in a Dota 1 look. Invoker the Magus of Elements stands on the Ancient wall and weaves the twelve traditional hand seals, Rat, Ox, Tiger, Hare, Dragon, Snake, Horse, Ram, Monkey, Bird, Dog and Boar, into ten skills: three seals in exact order ready a skill and Tiger casts it. Skills: Cold Snap, Ghost Walk, Ice Wall, EMP, Tornado, Alacrity, Sun Strike, Forge Spirit, Chaos Meteor and Deafening Blast, against waves of creeps and a Thunder Lizard. Play by touch, keyboard or two-hand seals through the camera, with a seal guide beside the battlefield on wide screens and a practice mode for learning the seals.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
@@ -48,11 +48,12 @@ html,body{margin:0;height:100%;background:#0b0907;color:var(--ink);font:500 15px
 #slots.match .slot{border-color:var(--gold);box-shadow:inset 0 0 16px -3px var(--gold)}
 #slots.spent .slot{opacity:.5}
 #clear{border-radius:10px;border:1.5px solid var(--edge);background:linear-gradient(#3a332b,#1a1611);box-shadow:inset 0 1px 0 rgba(255,230,170,.18),0 3px 0 #000;color:var(--dim);font:900 16px Cinzel,serif;cursor:pointer;padding:0;touch-action:manipulation}
-#seals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-.seal{position:relative;height:62px;border-radius:10px;border:1.5px solid var(--edge);background:linear-gradient(#3a332b,#1a1611);box-shadow:inset 0 1px 0 rgba(255,230,170,.18),0 3px 0 #000;color:var(--ink);font:inherit;cursor:pointer;touch-action:manipulation;padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .08s}
-.seal img{width:38px;height:38px;display:block;pointer-events:none;filter:drop-shadow(0 0 5px var(--c))}
-.seal span{font:700 11px/1 Cinzel,serif;color:var(--dim);pointer-events:none;white-space:nowrap}
-.seal kbd{position:absolute;top:2px;right:5px;font:700 10px "Alegreya Sans",sans-serif;color:#8a7a5a;pointer-events:none}
+#seals{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.seal{position:relative;height:52px;border-radius:10px;border:1.5px solid var(--edge);background:linear-gradient(#3a332b,#1a1611);box-shadow:inset 0 1px 0 rgba(255,230,170,.18),0 3px 0 #000;color:var(--ink);font:inherit;cursor:pointer;touch-action:manipulation;padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .08s}
+.seal img{width:30px;height:30px;display:block;pointer-events:none;filter:drop-shadow(0 0 5px var(--c))}
+.seal.tig{border-color:var(--gold);background:linear-gradient(#4a3a22,#21180e)}
+.seal span{font:700 10px/1 Cinzel,serif;color:var(--dim);pointer-events:none;white-space:nowrap}
+.seal kbd{position:absolute;top:1px;right:4px;font:700 10px "Alegreya Sans",sans-serif;color:#8a7a5a;pointer-events:none}
 #cast{position:relative;min-height:56px;border-radius:10px;border:1.5px solid var(--edge);background:linear-gradient(#3a332b,#1a1611);box-shadow:inset 0 1px 0 rgba(255,230,170,.18),0 3px 0 #000;color:var(--ink);font:inherit;cursor:pointer;touch-action:manipulation;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:transform .08s}
 #cast span{font:700 12px/1 Cinzel,serif;letter-spacing:.04em;color:var(--dim);pointer-events:none;white-space:nowrap}
 #cast kbd{position:absolute;top:3px;right:8px;font:700 10px "Alegreya Sans",sans-serif;color:#8a7a5a;pointer-events:none}
@@ -98,6 +99,7 @@ html,body{margin:0;height:100%;background:#0b0907;color:var(--ink);font:500 15px
 .card .chip{background:rgba(255,248,230,.55);color:var(--parink)}
 .card .arrow{color:#6a5236}
 .gcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0}
+@media (min-width:440px){.gcards{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .gcard{position:relative;margin:0;padding:6px 6px 8px;border-radius:8px;background:radial-gradient(ellipse at 50% 30%,#f2e4c2,#d9c294 75%,#c4a873);color:var(--parink);border:1.5px solid #6a4a22;text-align:center;overflow:hidden}
 .gcard img{width:100%;max-width:130px;aspect-ratio:1;display:block;margin:0 auto}
 .gcard b{display:flex;justify-content:center;align-items:baseline;gap:6px;font:900 15px/1.1 Cinzel,serif;color:#5a2e10}
@@ -168,14 +170,15 @@ html,body{margin:0;height:100%;background:#0b0907;color:var(--ink);font:500 15px
       <div class="card">
         <img class="art hero" src="assets/hero.webp" alt="Invoker, the Magus of Elements">
         <h1>Spellwall</h1>
-        <p>Invoker, six hand seals and ten skills. Hold the Ancient wall as long as you can.</p>
-        <p class="small">Make three seals in order to ready a skill, then make Tiger to cast it. Order matters: Snake, Ram, Snake is Cold Snap, and no other order is.</p>
+        <p>Invoker, the twelve hand seals and ten skills. Hold the Ancient wall as long as you can.</p>
+        <p class="small">Make three seals in order to ready a skill, then make Tiger to cast it. Order matters: Dog, Hare, Dog is Cold Snap, and no other order is.</p>
         <div class="gtable" id="recipes"></div>
         <div class="bestiary" id="bestiary" aria-label="The creeps you will face"></div>
-        <p class="small">Tap the seal buttons, or press S Snake, B Bird, R Ram, D Dog, O Ox, then T or Space for Tiger. Backspace clears. Tap a skill in the book to load its seals, and tap it again to cast.</p>
-        <p class="small">Camera: tap the hand button and make the seals with both hands. Hold each seal until its bar fills.</p>
+        <p class="small">Tap the seal buttons, or use the keys laid out like the seal chart: Q Rat, W Ox, E Tiger, R Hare, A Dragon, S Snake, D Horse, F Ram, Z Monkey, X Bird, C Dog, V Boar. E or Space casts, Backspace clears. Tap a skill in the book to load its seals, and tap it again to cast.</p>
+        <p class="small">Camera: tap the hand button and make the seals with both hands. Hold each seal until its bar fills. New to the seals? Try Practice first.</p>
         <p class="small" id="bestline"></p>
         <button class="btn" id="go">Begin</button>
+        <button class="btn alt" id="practiceOpen">Practice the seals</button>
         <button class="btn alt" id="guideOpen">Seal guide</button>
       </div>
     </div>
@@ -197,7 +200,7 @@ html,body{margin:0;height:100%;background:#0b0907;color:var(--ink);font:500 15px
     <div class="ov" id="guide" hidden>
       <div class="card wide">
         <h2>Seal guide</h2>
-        <p class="small">Face the camera with both hands in view, close together. Hold each seal until its bar fills, then move to the next. Three seals in order ready a skill, and Tiger casts it. One open hand held up on its own clears the seals. If the camera keeps losing a hand, leave a small gap between your hands.</p>
+        <p class="small">Face the camera with both hands in view, about a forearm's length away, in good light and against a plain background. Hold each seal until its bar fills, then move to the next. Three seals in order ready a skill, and Tiger casts it. Clapping your palms flat together, fingers up, clears the seals. Rat and Boar, Tiger and Ram, and Snake and Dragon look alike to the camera, so form those carefully.</p>
         <div class="gcards" id="guideCards"></div>
         <h3>Skills</h3>
         <div class="gtable" id="guideTable"></div>
@@ -218,7 +221,7 @@ html,body{margin:0;height:100%;background:#0b0907;color:var(--ink);font:500 15px
     <div id="seqrow">
       <div id="slots" role="status" aria-label="Seal sequence: empty"></div>
       <button id="clear" aria-label="Clear the seals (Backspace)">✕</button>
-      <button id="cast" aria-label="Tiger: cast (make three seals first)"><canvas width="96" height="96"></canvas><div class="txt"><b id="castname">Cast</b><span id="castsub">0 of 3 seals</span></div><i class="t"></i><img class="tig" src="assets/seals/tiger.svg" alt=""><kbd>T</kbd></button>
+      <button id="cast" aria-label="Tiger: cast (make three seals first)"><canvas width="96" height="96"></canvas><div class="txt"><b id="castname">Cast</b><span id="castsub">0 of 3 seals</span></div><i class="t"></i><img class="tig" src="assets/seals/tiger.svg" alt=""><kbd>E</kbd></button>
     </div>
     <div id="seals" role="group" aria-label="Seals"></div>
   </nav>
@@ -247,12 +250,12 @@ html,body{margin:0;height:100%;background:#0b0907;color:var(--ink);font:500 15px
      {recipe: abilityId}             load that skill's three seals
      {ability: abilityId, target}    cast a skill directly, skipping seals
 
-   Order matters: Snake, Ram, Snake is Cold Snap, and no other order is.
+   Order matters: Dog, Hare, Dog is Cold Snap, and no other order is.
 
    Built-in sources: 'buttons' (seals, Clear, Cast, spell book), 'keys'
-   (S, B, R, D, O for seals, T, Space or Enter to cast, Backspace to
-   clear) and, from seal-gestures.js, 'gesture' (the camera).
-   You can also call window.Spellwall.addSeal('ox') / .invoke() /
+   (Q W E R / A S D F / Z X C V for the twelve seals, E (Tiger), Space or
+   Enter to cast, Backspace to clear) and, from seal-gestures.js, 'gesture'
+   (the camera). You can also call window.Spellwall.addSeal('ox') / .invoke() /
    .clearSeals() / .castAbility('chaosmeteor').
 
    target:  optional {x, y} in game units (400 wide, top-left origin),
@@ -284,31 +287,39 @@ const ORBS = [
 ];
 const ORB = Object.fromEntries(ORBS.map(o => [o.id, o]));
 const CODEO = { Q: 'quas', W: 'wex', E: 'exort' };
-/* Hand seals. Three seals in order ready a skill; Tiger casts it. The camera
-   shapes for each seal live in seal-core.js (same ids). Snake leans cold like
-   Quas, Bird stormy like Wex, Ox fiery like Exort; Ram and Dog shape them. */
+/* Hand seals: the twelve traditional seals, in the order of the classic
+   chart. Three seals in order ready a skill; Tiger casts it. How the camera
+   reads them lives in seal-core.js (same ids). Dog, Hare and Rat lean cold
+   like Quas, Bird, Monkey and Dragon stormy like Wex, Horse, Snake, Ram, Ox
+   and Boar fiery like Exort. Keys follow the chart: Q W E R / A S D F / Z X C V. */
 const SEALS = [
-  { id: 'snake', name: 'Snake', key: 's', color: '#7fd6ff', how: 'Both fists together, knuckles touching.' },
-  { id: 'bird', name: 'Bird', key: 'b', color: '#b48cff', how: 'Both hands open, fingers up, thumbs touching.' },
-  { id: 'ram', name: 'Ram', key: 'r', color: '#e8c46a', how: 'Two fingers up on one hand, the other a fist under it.' },
-  { id: 'dog', name: 'Dog', key: 'd', color: '#6fd08c', how: 'One hand flat and sideways, laid on the other fist.' },
-  { id: 'ox', name: 'Ox', key: 'o', color: '#ff8a3a', how: 'Both hands flat and sideways, one above the other.' },
-  { id: 'tiger', name: 'Tiger', key: 't', color: '#ff5b3a', cast: true, how: 'Two fingers up on both hands, side by side. Casts.' }
+  { id: 'rat', name: 'Rat', key: 'q', color: '#a8c0d8', how: 'Two fingers of one hand point up, the other hand closes around them.' },
+  { id: 'ox', name: 'Ox', key: 'w', color: '#ff8a3a', how: 'Both hands flat and level, crossed, thumbs out like horns.' },
+  { id: 'tiger', name: 'Tiger', key: 'e', color: '#ff5b3a', cast: true, how: 'Fingers laced, index and middle fingers pressed together, pointing up. Casts.' },
+  { id: 'hare', name: 'Hare', key: 'r', color: '#f2a7c8', how: 'Two fingers of one hand point into the other hand, pinky out.' },
+  { id: 'dragon', name: 'Dragon', key: 'a', color: '#4fd1b0', how: 'Fingers laced, pinkies down with tips touching, thumbs crossed on top.' },
+  { id: 'snake', name: 'Snake', key: 's', color: '#7fd6ff', how: 'Hands clasped, fingers laced, upright, one thumb over the other.' },
+  { id: 'horse', name: 'Horse', key: 'd', color: '#ffd84a', how: 'Index tips touch above and thumbs touch below: a triangle.' },
+  { id: 'ram', name: 'Ram', key: 'f', color: '#f0e0a0', how: 'Index and middle fingers of both hands up, one pair in front, the rest folded.' },
+  { id: 'monkey', name: 'Monkey', key: 'z', color: '#c7e86a', how: 'Palms together and level, one pinky between the other thumb and index.' },
+  { id: 'bird', name: 'Bird', key: 'x', color: '#b48cff', how: 'Middle and pinky tips touch, index and ring cross, thumbs make a triangle.' },
+  { id: 'dog', name: 'Dog', key: 'c', color: '#6fd08c', how: 'One hand flat on top of the other fist.' },
+  { id: 'boar', name: 'Boar', key: 'v', color: '#c98a5a', how: 'Palms together, fingers half curled, knuckles pointing down.' }
 ];
 const SEAL = Object.fromEntries(SEALS.map(s => [s.id, s]));
 /* seq: the three seals, in order. combo: the orbs Invoker holds once the
    skill is ready (Q quas, W wex, E exort); they power his bolts. */
 const ABIL = [
-  { id: 'coldsnap', name: 'Cold Snap', seq: ['snake', 'ram', 'snake'], combo: 'QQQ', cd: 13, color: '#8fd8ff' },
-  { id: 'ghostwalk', name: 'Ghost Walk', seq: ['snake', 'dog', 'bird'], combo: 'QQW', cd: 30, color: '#a8e0d8' },
-  { id: 'icewall', name: 'Ice Wall', seq: ['snake', 'ram', 'ox'], combo: 'QQE', cd: 16, color: '#7fd6ff' },
-  { id: 'emp', name: 'EMP', seq: ['bird', 'ram', 'bird'], combo: 'WWW', cd: 8, color: '#b48cff' },
-  { id: 'tornado', name: 'Tornado', seq: ['bird', 'dog', 'snake'], combo: 'QWW', cd: 12, color: '#cfeaf2' },
-  { id: 'alacrity', name: 'Alacrity', seq: ['bird', 'ram', 'ox'], combo: 'WWE', cd: 18, color: '#d17af0' },
-  { id: 'sunstrike', name: 'Sun Strike', seq: ['ox', 'ram', 'ox'], combo: 'EEE', cd: 10, color: '#ffd84a' },
-  { id: 'forgespirit', name: 'Forge Spirit', seq: ['ox', 'dog', 'snake'], combo: 'QEE', cd: 24, color: '#ff9a4a' },
-  { id: 'chaosmeteor', name: 'Chaos Meteor', seq: ['ox', 'dog', 'bird'], combo: 'WEE', cd: 15, color: '#ff5b3a' },
-  { id: 'deafeningblast', name: 'Deafening Blast', seq: ['snake', 'bird', 'ox'], combo: 'QWE', cd: 14, color: '#ff9a5a' }
+  { id: 'coldsnap', name: 'Cold Snap', seq: ['dog', 'hare', 'dog'], combo: 'QQQ', cd: 13, color: '#8fd8ff' },
+  { id: 'ghostwalk', name: 'Ghost Walk', seq: ['rat', 'dog', 'bird'], combo: 'QQW', cd: 30, color: '#a8e0d8' },
+  { id: 'icewall', name: 'Ice Wall', seq: ['dog', 'ox', 'dragon'], combo: 'QQE', cd: 16, color: '#7fd6ff' },
+  { id: 'emp', name: 'EMP', seq: ['bird', 'monkey', 'bird'], combo: 'WWW', cd: 8, color: '#b48cff' },
+  { id: 'tornado', name: 'Tornado', seq: ['bird', 'dragon', 'hare'], combo: 'QWW', cd: 12, color: '#cfeaf2' },
+  { id: 'alacrity', name: 'Alacrity', seq: ['monkey', 'bird', 'horse'], combo: 'WWE', cd: 18, color: '#d17af0' },
+  { id: 'sunstrike', name: 'Sun Strike', seq: ['horse', 'ox', 'horse'], combo: 'EEE', cd: 10, color: '#ffd84a' },
+  { id: 'forgespirit', name: 'Forge Spirit', seq: ['boar', 'horse', 'dog'], combo: 'QEE', cd: 24, color: '#ff9a4a' },
+  { id: 'chaosmeteor', name: 'Chaos Meteor', seq: ['snake', 'ram', 'horse'], combo: 'WEE', cd: 15, color: '#ff5b3a' },
+  { id: 'deafeningblast', name: 'Deafening Blast', seq: ['ox', 'monkey', 'rat'], combo: 'QWE', cd: 14, color: '#ff9a5a' }
 ];
 const SEQ = Object.fromEntries(ABIL.map(a => [a.seq.join(' '), a.id]));
 const recipeOf = a => ['Q', 'W', 'E'].flatMap(ch => a.combo.split('').filter(x => x === ch)).map(ch => CODEO[ch]);
@@ -1506,7 +1517,7 @@ function syncUI() {
     const d = castCv.getContext('2d'); d.clearRect(0, 0, 96, 96); d.drawImage(ICON[cur || 'none'], 0, 0, 96, 96);
     castName.textContent = cur ? AMAP[cur].name : 'Cast';
     castBtn.style.setProperty('--c', cur ? AMAP[cur].color : '#e8c46a');
-    castBtn.setAttribute('aria-label', cur ? 'Tiger: cast ' + AMAP[cur].name + ' (T or Space)' : 'Tiger: cast (make three seals first)');
+    castBtn.setAttribute('aria-label', cur ? 'Tiger: cast ' + AMAP[cur].name + ' (E or Space)' : 'Tiger: cast (make three seals first)');
   }
   const sk = G.seals.join() + (G.spent ? '|spent' : '') + '|' + cur;
   if (sk !== lastSeals) {
@@ -1605,15 +1616,14 @@ for (let i = 0; i < 3; i++) {
   el.append(el.img, el.nm); slots.push(el); slotBox.append(el);
 }
 for (const s of SEALS) {
-  if (s.cast) continue;
-  const b = document.createElement('button'); b.className = 'seal'; b.dataset.seal = s.id; b.style.setProperty('--c', s.color);
-  b.setAttribute('aria-label', s.name + ' seal (key ' + s.key.toUpperCase() + ')');
+  const b = document.createElement('button'); b.className = 'seal' + (s.cast ? ' tig' : ''); b.dataset.seal = s.id; b.style.setProperty('--c', s.color);
+  b.setAttribute('aria-label', s.name + ' seal (key ' + s.key.toUpperCase() + ')' + (s.cast ? ': casts' : ''));
   const im = document.createElement('img'); im.src = 'assets/seals/' + s.id + '.svg'; im.alt = '';
   const nm = document.createElement('span'); nm.textContent = s.name;
   const k = document.createElement('kbd'); k.textContent = s.key.toUpperCase();
   b.append(im, nm, k); sealBtns[s.id] = b; $('#seals').append(b);
 }
-/* three small seal letters, in order */
+/* three small seal marks, in order: each seal's key letter */
 function chipsOf(a, big) {
   const box = document.createElement('span'); box.className = big ? 'chips' : 'dots';
   a.seq.forEach((id, i) => {
@@ -1624,7 +1634,7 @@ function chipsOf(a, big) {
       const im = document.createElement('img'); im.src = 'assets/seals/' + id + '.svg'; im.alt = '';
       const t = document.createElement('span'); t.textContent = s.name;
       c.append(im, t); box.append(c);
-    } else { const d = document.createElement('i'); d.style.background = s.color; d.textContent = s.name[0]; box.append(d); }
+    } else { const d = document.createElement('i'); d.style.background = s.color; d.textContent = s.key.toUpperCase(); box.append(d); }
   });
   return box;
 }
@@ -1793,7 +1803,7 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-window.Spellwall = { castAbility, addSeal, clearSeals, invoke, loadRecipe, Input, current, abilities: ABIL.map(a => a.id), seals: SEALS.map(s => s.id), skills: ABIL.map(a => ({ id: a.id, name: a.name, seq: a.seq.slice() })), recipes: Object.fromEntries(ABIL.map(a => [a.id, a.seq.slice()])), state: () => G, view: () => ({ VW, VH, wallY, HZ }), setSeen, setAim: p => { aimPt = p && Number.isFinite(p.x) && Number.isFinite(p.y) ? { x: p.x, y: p.y } : null; } };
+window.Spellwall = { castAbility, addSeal, clearSeals, invoke, loadRecipe, Input, current, abilities: ABIL.map(a => a.id), seals: SEALS.map(s => s.id), sealInfo: SEALS.map(s => ({ ...s })), skills: ABIL.map(a => ({ id: a.id, name: a.name, seq: a.seq.slice(), color: a.color })), placeCam, recipes: Object.fromEntries(ABIL.map(a => [a.id, a.seq.slice()])), state: () => G, view: () => ({ VW, VH, wallY, HZ }), setSeen, setAim: p => { aimPt = p && Number.isFinite(p.x) && Number.isFinite(p.y) ? { x: p.x, y: p.y } : null; } };
 }
 </script>
 <script type="module" src="seal-gestures.js"></script>

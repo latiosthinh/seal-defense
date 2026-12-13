@@ -1,30 +1,21 @@
 /* Camera hand seals for Spellwall.
-   MediaPipe Hand Landmarker finds up to two hands, seal-core.js reads which
-   seal they make, and a hold-to-confirm tracker turns each held seal into one
+   The seal detector (seal-detector.js) reads each camera frame, seal-core.js
+   picks the seal and a hold-to-confirm tracker turns each held seal into one
    request through the game's input layer (source id 'gesture'):
 
-     Snake, Bird, Ram, Dog, Ox     add that seal to the sequence
+     any of the eleven seals       add that seal to the sequence
      Tiger                         cast the skill the three seals spell
-     one open hand, held ~1 s      clear the sequence
+     palms clapped flat, ~1 s      clear the sequence
 
    An unfinished sequence also clears itself after a few seconds without a
-   new seal. The library files load from ./vendor (made by `npm run vendor`),
-   and from the public CDN if those are missing. */
-import { classifySeal, SealTracker, SEALS, CAST_SEAL, RELEASE } from './seal-core.js';
+   new seal. Practice mode borrows the camera with setListener(): while a
+   listener is set, seals go to it and not to the game. */
+import { readSeal, SealTracker, SEALS, CAST_SEAL, RELEASE, nameOf } from './seal-core.js';
 
-const MP_VER = '1.4.0';
-const SOURCES = [
-  { lib: './vendor/mediapipe/vision_bundle.mjs', wasm: './vendor/mediapipe/wasm', model: './vendor/models/hand_landmarker.task' },
-  { lib: `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/vision_bundle.mjs`,
-    wasm: `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/wasm`,
-    model: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task' }
-];
 const IDLE_CLEAR_MS = 6000;
-const NAME = Object.fromEntries(SEALS.map(s => [s.id, s.name]));
-NAME[RELEASE] = 'Release';
-const STATE_TITLE = { none: 'No hands', 'one-hand': 'One hand', apart: 'Hands apart', unknown: 'Not a seal' };
-const TOKEN_COL = { F: '#ff8a3a', T2: '#7fd6ff', PU: '#e8c46a', PS: '#6fd08c', X: '#9a8a6a' };
-const BONES = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
+const MIN_GAP_MS = 50;                 // at most ~20 detections a second
+const STATE_TITLE = { none: 'No hands', unsure: 'Not sure', unknown: 'Not a seal' };
+const COLOR = Object.fromEntries((window.Spellwall.sealInfo || []).map(s => [s.id, s.color]));
 
 const SW = window.Spellwall;
 const $ = s => document.querySelector(s);
@@ -32,22 +23,13 @@ const btn = $('#cam'), box = $('#camBox'), video = box.querySelector('video'), c
 const cx = cv.getContext('2d');
 const tracker = new SealTracker();
 const skillName = id => (SW.skills.find(s => s.id === id) || {}).name || id;
-let landmarker = null, loading = null, stream = null, running = false, emit = null, lastT = -1, flashT = 0, lastAct = 0;
+let detector = null, loading = null, stream = null, running = false, emit = null, lastT = -1, lastRun = 0, flashT = 0, lastAct = 0;
+let listener = null, busy = false, last = null;
 
-async function loadFrom(src) {
-  const { FilesetResolver, HandLandmarker } = await import(src.lib);
-  const files = await FilesetResolver.forVisionTasks(src.wasm);
-  const make = delegate => HandLandmarker.createFromOptions(files, {
-    baseOptions: { modelAssetPath: src.model, delegate },
-    runningMode: 'VIDEO', numHands: 2,
-    minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5
-  });
-  try { return await make('GPU'); } catch (e) { return make('CPU'); }
-}
 async function load() {
-  let err;
-  for (const s of SOURCES) { try { return await loadFrom(s); } catch (e) { err = e; } }
-  throw err;
+  if (window.__sealDetectorLoader) return window.__sealDetectorLoader();
+  const { createDetector } = await import('./seal-detector.js');
+  return createDetector();
 }
 
 function say(txt, hold) { label.textContent = txt; if (hold) flashT = performance.now() + hold; }
@@ -61,21 +43,31 @@ function fire(seal) {
     say(r.ok ? 'Cast!' : r.reason === 'cooldown' ? 'Recharging' : r.reason === 'no-seals' ? 'Make 3 seals first'
       : r.reason === 'no-skill' ? 'No skill in that order' : r.reason === 'no-target' ? 'No target' : 'Not now', 900);
   } else if (!r.ok) say('Not now', 700);
-  else say(r.spell ? skillName(r.spell) + ' ready: Tiger' : NAME[seal] + ' ✓', 900);
+  else say(r.spell ? skillName(r.spell) + ' ready: Tiger' : nameOf(seal) + ' ✓', 900);
 }
 
-function draw(hands, read, tr) {
+/* The box the detector found, its seal and score, and the hold bar. The canvas
+   is mirrored like the video, so text is flipped back to read normally. */
+function draw(read, tr) {
   const w = cv.width = video.videoWidth || 320, h = cv.height = video.videoHeight || 240;
   cx.clearRect(0, 0, w, h);
-  hands.forEach((lm, i) => {
-    const sh = read.shapes[i];
-    cx.lineWidth = Math.max(2, w / 160); cx.strokeStyle = TOKEN_COL[sh ? sh.token : 'X'];
-    cx.beginPath(); for (const [a, b] of BONES) { cx.moveTo(lm[a].x * w, lm[a].y * h); cx.lineTo(lm[b].x * w, lm[b].y * h); } cx.stroke();
-    cx.fillStyle = '#fff'; for (const p of lm) { cx.beginPath(); cx.arc(p.x * w, p.y * h, w / 120, 0, 6.283); cx.fill(); }
-  });
+  const d = read.det;
+  if (d) {
+    const id = read.guess || read.seal, sure = read.seal === id;
+    const col = sure ? (id === RELEASE ? '#e8c46a' : COLOR[id] || '#7fd6ff') : '#9a8a6a';
+    const [x0, y0, x1, y1] = d.box;
+    cx.lineWidth = Math.max(2, w / 160); cx.strokeStyle = col; cx.setLineDash(sure ? [] : [w / 60, w / 90]);
+    cx.strokeRect(x0, y0, x1 - x0, y1 - y0); cx.setLineDash([]);
+    const txt = (read.seal === 'unknown' ? '?' : nameOf(id)) + ' ' + Math.round(read.score * 100) + '%';
+    const fs = Math.max(12, w / 22);
+    cx.save(); cx.scale(-1, 1); cx.font = `700 ${fs}px sans-serif`;
+    const tw = cx.measureText(txt).width + fs * 0.6, lx = -x1, ly = Math.max(0, y0 - fs * 1.3);
+    cx.fillStyle = col; cx.fillRect(lx, ly, tw, fs * 1.3);
+    cx.fillStyle = '#140f0a'; cx.fillText(txt, lx + fs * 0.3, ly + fs);
+    cx.restore();
+  }
   if (tr.candidate && tr.progress > 0) {
-    const s = SEALS.find(x => x.id === tr.candidate);
-    cx.fillStyle = tr.candidate === RELEASE ? '#e8c46a' : s && s.id === CAST_SEAL ? '#ff5b3a' : '#7fd6ff';
+    cx.fillStyle = tr.candidate === RELEASE ? '#e8c46a' : tr.candidate === CAST_SEAL ? '#ff5b3a' : COLOR[tr.candidate] || '#7fd6ff';
     cx.fillRect(0, h - h / 24, w * tr.progress, h / 24);
   }
 }
@@ -84,7 +76,7 @@ function readout(read, tr) {
   const st = SW.state(), cur = SW.current(), seal = tr.candidate;
   let title, hint;
   if (seal) {
-    title = NAME[seal];
+    title = nameOf(seal);
     hint = tr.progress < 1 ? 'Hold it…'
       : seal === RELEASE ? 'Cleared'
       : seal === CAST_SEAL ? 'Cast'
@@ -97,51 +89,61 @@ function readout(read, tr) {
   if (performance.now() > flashT) label.textContent = seal ? title + (tr.progress < 1 ? ' · hold' : '') : title;
 }
 
+async function step() {
+  busy = true;
+  let dets = [];
+  try { dets = await detector.detect(video); } catch (e) { console.error(e); }
+  busy = false;
+  if (!running) return;
+  const read = readSeal(dets), now = performance.now(), tr = tracker.push(read.seal, now);
+  last = { read, tr };
+  draw(read, tr);
+  if (listener) { listener({ read, tr, fired: tr.fired, t: now }); return; }
+  if (tr.fired) fire(tr.fired);
+  // an unfinished sequence clears itself after a quiet spell
+  const st = SW.state();
+  if (emit && st && st.seals.length && !st.spent && !SW.current() && now - lastAct > IDLE_CLEAR_MS) {
+    lastAct = now; emit({ clear: true }); say('Seals cleared', 900);
+  }
+  readout(read, tr);
+}
+
 function tick() {
   if (!running) return;
-  if (video.readyState >= 2 && video.currentTime !== lastT) {
-    lastT = video.currentTime;
-    let hands = [];
-    try { const res = landmarker.detectForVideo(video, performance.now()); hands = res.landmarks || []; } catch (e) { console.error(e); }
-    const aspect = video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 4 / 3;
-    const read = classifySeal(hands, { aspect });
-    const now = performance.now(), tr = tracker.push(read.seal, now);
-    draw(hands, read, tr);
-    if (tr.fired) fire(tr.fired);
-    // an unfinished sequence clears itself after a quiet spell
-    const st = SW.state();
-    if (emit && st && st.seals.length && !st.spent && !SW.current() && now - lastAct > IDLE_CLEAR_MS) {
-      lastAct = now; emit({ clear: true }); say('Seals cleared', 900);
-    }
-    readout(read, tr);
+  const now = performance.now();
+  if (!busy && video.readyState >= 2 && video.currentTime !== lastT && now - lastRun >= MIN_GAP_MS) {
+    lastT = video.currentTime; lastRun = now;
+    step().catch(e => { busy = false; console.error(e); });
   }
   requestAnimationFrame(tick);
 }
 
 async function start() {
-  if (running) return;
+  if (running) return true;
   if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     box.hidden = false; say('Camera needs the app, https or localhost');
     SW.setSeen({ title: 'No camera here', hint: 'The camera works in the Android app, on localhost or on an https page.' });
-    return;
+    return false;
   }
   box.hidden = false; btn.setAttribute('aria-pressed', 'true'); say('Starting camera…');
   SW.setSeen({ title: 'Starting…', hint: 'Allow the camera when asked.' });
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } }, audio: false });
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
     video.srcObject = stream; await video.play();
-    say('Loading hand tracking…');
-    landmarker = landmarker || await (loading = loading || (window.__handLandmarkerLoader || load)());
+    say('Loading the seal reader…');
+    detector = detector || await (loading = loading || load());
   } catch (e) {
-    console.error(e); stop(true);
+    console.error(e); loading = null; stop(true);
     box.hidden = false;
-    const msg = e && e.name === 'NotAllowedError' ? 'Camera permission denied' : e && e.name === 'NotFoundError' ? 'No camera found' : 'Hand tracking failed to load';
+    const msg = e && e.name === 'NotAllowedError' ? 'Camera permission denied' : e && e.name === 'NotFoundError' ? 'No camera found' : 'The seal reader failed to load';
     say(msg); SW.setSeen({ title: msg, hint: 'You can still play with the seal buttons or the keyboard.' });
-    return;
+    return false;
   }
-  tracker.reset(); lastT = -1; lastAct = performance.now(); running = true;
+  tracker.reset(); lastT = -1; lastRun = 0; lastAct = performance.now(); running = true; busy = false;
   SW.Input.register({ id: 'gesture', start(e) { emit = e; }, stop() { emit = null; } });
+  say('Show a seal');
   requestAnimationFrame(tick);
+  return true;
 }
 
 function stop(keepBox) {
@@ -151,8 +153,12 @@ function stop(keepBox) {
   video.srcObject = null; btn.setAttribute('aria-pressed', 'false');
   if (!keepBox) box.hidden = true;
   SW.setSeen({ title: 'Camera off', hint: 'Start the camera to use hand seals' });
+  if (listener) listener({ stopped: true });
 }
+
+/** Practice mode: send every reading to fn instead of the game (null to give it back). */
+function setListener(fn) { listener = fn || null; tracker.reset(); }
 
 btn.addEventListener('click', () => (running ? stop() : start()));
 document.addEventListener('visibilitychange', () => { if (document.hidden && running) stop(); });
-SW.gestures = { start, stop, tracker };
+SW.gestures = { start, stop, tracker, setListener, get running() { return running; }, get last() { return last; } };

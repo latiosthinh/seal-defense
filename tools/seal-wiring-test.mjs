@@ -1,9 +1,8 @@
 // Runs the game and the camera module together in Node with a fake camera and
-// a fake hand tracker that plays a script of two-hand seals, then checks that
-// the seals built the right sequence, Tiger cast the right skill, and the
-// release sign and the quiet timeout clear a wrong sequence.
+// a fake seal detector that plays a script of seals, then checks that the
+// seals built the right sequence, Tiger cast the right skill, and the clap
+// and the quiet timeout clear a wrong sequence.
 import fs from 'fs'; import vm from 'vm'; import path from 'path'; import { fileURLToPath } from 'url';
-import { sealHands } from './seal-hands.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = fs.readFileSync(path.join(root, 'www/index.html'), 'utf8');
 const game = html.split('<script>')[1].split('</script>')[0];
@@ -12,7 +11,7 @@ const core = strip(fs.readFileSync(path.join(root, 'www/seal-core.js'), 'utf8'))
 const gest = strip(fs.readFileSync(path.join(root, 'www/seal-gestures.js'), 'utf8'));
 
 const errors = [];
-const ctx = new Proxy({}, { get(t, k) { if (k in t) return t[k]; if (k === 'createLinearGradient' || k === 'createRadialGradient') return () => ({ addColorStop() {} }); return () => {}; }, set(t, k, v) { t[k] = v; return true; } });
+const ctx = new Proxy({}, { get(t, k) { if (k in t) return t[k]; if (k === 'createLinearGradient' || k === 'createRadialGradient') return () => ({ addColorStop() {} }); if (k === 'measureText') return t => ({ width: String(t).length * 8 }); return () => {}; }, set(t, k, v) { t[k] = v; return true; } });
 function el(id) {
   const e = { id, hidden: false, style: { setProperty() {} }, dataset: {}, children: [], classList: { add() {}, remove() {}, toggle() {} }, l: {}, attrs: {},
     textContent: '', innerHTML: '', className: '', offsetWidth: 1, append(...c) { this.children.push(...c); }, setAttribute(k, v) { this.attrs[k] = v; },
@@ -36,75 +35,96 @@ vm.createContext(sandbox);
 vm.runInContext(game, sandbox);
 vm.runInContext(core + '\n' + gest, sandbox);
 
-// a 640x480 camera: square-unit hands become image coordinates by x / (4/3)
-const ASPECT = 4 / 3;
-const cam = hands => hands.map(h => h.map(p => ({ x: p.x / ASPECT, y: p.y, z: 0 })));
-const POSE = { none: [] };
-for (const s of ['snake', 'bird', 'ram', 'dog', 'ox', 'tiger', 'release']) POSE[s] = cam(sealHands(s, { size: 0.13, at: [0.5 * ASPECT, 0.55] }));
-POSE.apart = cam([sealHands('tiger', { size: 0.07, at: [0.25, 0.5] })[0], sealHands('tiger', { size: 0.07, at: [1.1, 0.5] })[1]]);
+// a fake detector that plays a script: each entry is a seal id, 'none',
+// 'unsure' (a weak Ram), 'clap' or 'unknown'
+const CLS = Object.fromEntries(['rat', 'ox', 'tiger', 'hare', 'dragon', 'snake', 'horse', 'ram', 'monkey', 'bird', 'dog', 'boar', 'clap', 'unknown'].map((k, i) => [k, i]));
+const fake = what => {
+  if (!what || what === 'none') return [];
+  const cls = what === 'unsure' ? CLS.ram : CLS[what], score = what === 'unsure' ? 0.4 : 0.85;
+  const scores = Array(16).fill(0.01); scores[cls] = score;
+  return [{ box: [200, 150, 440, 400], score, cls, scores }];
+};
 let script = [];
 const video = els['#camBox'].querySelector('video');
 Object.assign(video, { readyState: 4, currentTime: 0, videoWidth: 640, videoHeight: 480, play: async () => {} });
-sandbox.__handLandmarkerLoader = async () => ({ detectForVideo: () => ({ landmarks: POSE[script.shift() || 'none'] }) });
-
+let detections = 0;
+sandbox.__sealDetectorLoader = async () => ({ detect: async () => { detections++; return fake(script.shift()); } });
 const SW = sandbox.Spellwall;
-const step = n => { for (let i = 0; i < n; i++) { now += 1000 / 30; video.currentTime += 1 / 30; const q = queue; queue = []; for (const f of q) f(now); } };
+const flush = async () => { for (let i = 0; i < 4; i++) await Promise.resolve(); };
+// 30 camera frames a second; the detector runs at most every 50 ms, so on every other frame
+const step = async n => { for (let i = 0; i < n; i++) { now += 1000 / 30; video.currentTime += 1 / 30; const q = queue; queue = []; for (const f of q) f(now); await flush(); } };
 els['#go'].onclick();
-step(200);                                   // let the first wave arrive
+await step(200);                             // let the first wave arrive
 els['#cam'].l.click();                       // turn the camera on
 for (let i = 0; i < 5; i++) await Promise.resolve();
 await new Promise(r => setImmediate(r));
 const G = () => SW.state();
 let fails = 0; const check = (ok, what) => { if (!ok) { fails++; console.log('FAIL', what); } };
 check(SW.Input.list().includes('gesture'), 'gesture source registered');
-// 30 frames a second: a 300 ms hold is 9 frames, so 14 frames confirms a seal
-const play = (pose, n = 14) => { for (let i = 0; i < n; i++) script.push(pose); step(n); };
-const gap = () => play('none', 4);
+// a detection every 66 ms: a 350 ms hold is 6 detections, so 16 frames (8 detections) confirm a seal
+const play = async (what, frames = 16) => { for (let i = 0; i < frames; i++) script.push(what); await step(frames); script = []; };
+const gap = () => play('none', 10);
 
-play('snake'); gap(); play('ram'); gap(); play('snake');
-check(G().seals.join() === 'snake,ram,snake', 'Snake, Ram, Snake in order: ' + G().seals.join());
+await play('dog'); await gap(); await play('hare'); await gap(); await play('dog');
+check(G().seals.join() === 'dog,hare,dog', 'Dog, Hare, Dog in order: ' + G().seals.join());
 check(SW.current() === 'coldsnap', 'Cold Snap is ready');
 check(/Cold Snap/.test(els['#camLabel'].textContent), 'label says Cold Snap is ready: ' + els['#camLabel'].textContent);
 check(G().orbs.join() === 'quas,quas,quas', 'ready skill sets the orbs');
 const before = G().cds.coldsnap;
-play('tiger');
+await play('tiger', 24);
 check(before === 0 && G().cds.coldsnap > 0, 'Tiger cast Cold Snap');
 check(G().spent, 'sequence is spent after a cast');
-play('tiger', 40);
+await play('tiger', 60);
 check(G().cds.coldsnap > 0 && G().spent, 'holding Tiger does not cast twice');
 
 // order matters: the same three seals in another order are a different skill or none
-play('ram'); gap(); play('snake'); gap(); play('snake');
-check(G().seals.join() === 'ram,snake', 'snake held across a short gap counts once: ' + G().seals.join());
-play('none', 15); play('snake');
-check(G().seals.join() === 'ram,snake,snake' && SW.current() === null, 'Ram, Snake, Snake is not a skill');
-play('tiger');
+await play('hare'); await gap(); await play('dog'); await play('none', 4); await play('dog');
+check(G().seals.join() === 'hare,dog', 'Dog held across a short gap counts once: ' + G().seals.join());
+await play('none', 20); await play('dog');
+check(G().seals.join() === 'hare,dog,dog' && SW.current() === null, 'Hare, Dog, Dog is not a skill');
+await play('tiger', 24);
 check(G().seals.length === 3 && !G().spent, 'Tiger with no skill keeps the seals');
 check(/order/.test(els['#camLabel'].textContent), 'label explains: ' + els['#camLabel'].textContent);
 
-// one open hand held clears; a quick flash of it does not
-play('release', 10);
-check(G().seals.length === 3, 'a short open hand does not clear');
-play('release', 30);
-check(G().seals.length === 0, 'holding one open hand clears');
+// a short Tiger flash does not cast: it needs a longer hold than other seals
+await play('none', 10); await play('horse'); await gap(); await play('ox'); await gap(); await play('horse');
+check(SW.current() === 'sunstrike', 'Horse, Ox, Horse readies Sun Strike: ' + G().seals.join());
+await play('tiger', 12);
+check(G().cds.sunstrike === 0, 'a Tiger shorter than its hold does not cast');
 
-// a seal with hands far apart, or a flicker, adds nothing
-play('apart', 20); play('ox', 3); play('none', 10);
-check(G().seals.length === 0, 'hands apart and a flicker add nothing');
+// a clap held clears; a quick clap does not
+await play('none', 10); await play('clap', 16);
+check(G().seals.length === 3, 'a short clap does not clear');
+await play('clap', 40);
+check(G().seals.length === 0, 'holding a clap clears');
+
+// unsure readings, other hand shapes and a flicker add nothing
+await play('unsure', 30); await play('unknown', 20); await play('ox', 4); await play('none', 20);
+check(G().seals.length === 0, 'unsure, unknown and a flicker add nothing: ' + G().seals.join());
 
 // a sliding window: four seals keep the last three
-play('dog'); gap(); play('ox'); gap(); play('dog'); gap(); play('bird');
-check(G().seals.join() === 'ox,dog,bird' && SW.current() === 'chaosmeteor', 'last three seals make Chaos Meteor: ' + G().seals.join());
+await play('bird'); await gap(); await play('snake'); await gap(); await play('ram'); await gap(); await play('horse');
+check(G().seals.join() === 'snake,ram,horse' && SW.current() === 'chaosmeteor', 'last three seals make Chaos Meteor: ' + G().seals.join());
 // Chaos Meteor needs creeps on the field
-for (let i = 0; i < 1800 && !(G().state === 'fight' && G().enemies.filter(e => e.hp > 0 && e.y > 0).length >= 3); i++) play('none', 1);
-play('tiger');
+for (let i = 0; i < 1800 && !(G().state === 'fight' && G().enemies.filter(e => e.hp > 0 && e.y > 0).length >= 3); i++) await play('none', 1);
+await play('tiger', 24);
 check(G().cds.chaosmeteor > 0, 'Tiger cast Chaos Meteor: ' + els['#camLabel'].textContent);
-play('snake');
-check(G().seals.join() === 'snake', 'after a cast the next seal starts a new sequence');
+await play('rat');
+check(G().seals.join() === 'rat', 'after a cast the next seal starts a new sequence');
 
 // an unfinished sequence clears itself after a quiet spell
-play('none', 30 * 7);
+await play('none', 30 * 7);
 check(G().seals.length === 0, 'unfinished sequence clears after a few quiet seconds');
+
+// practice borrows the camera: seals go to the listener, not the game
+const heard = [];
+SW.gestures.setListener(e => { if (e.fired) heard.push(e.fired); });
+await play('monkey'); await gap(); await play('boar');
+check(heard.join() === 'monkey,boar' && G().seals.length === 0, 'with a listener, seals go to practice: ' + heard.join());
+SW.gestures.setListener(null);
+await play('monkey');
+check(G().seals.join() === 'monkey', 'without it, seals go back to the game');
+check(detections > 100, 'detector ran ' + detections + ' times');
 
 els['#cam'].l.click();
 check(!SW.Input.list().includes('gesture') && stopped === 1, 'camera stops and source unregisters');
