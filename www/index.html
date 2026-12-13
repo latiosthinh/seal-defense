@@ -146,6 +146,48 @@ html,body{margin:0;height:100%;background:#0b0907;color:var(--ink);font:500 15px
 #camBox canvas{position:absolute;inset:0}
 #camLabel{display:block;padding:3px 4px;font:700 11px/1.2 Cinzel,serif;color:var(--gold);text-align:center;background:rgba(20,15,10,.92);border-top:1px solid var(--edge)}
 #cam svg{width:20px;height:20px;display:block;margin:auto}
+/* practice mode */
+#practice{z-index:7;align-items:start}
+.prac{max-width:640px}
+.ptabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 8px}
+.ptabs button{min-height:38px;border-radius:6px;border:1.5px solid #8a6a3a;background:rgba(255,248,230,.45);color:var(--parink);font:900 14px Cinzel,serif;cursor:pointer}
+.ptabs button[aria-selected=true]{background:linear-gradient(#4a3a22,#21180e);color:var(--gold);border-color:var(--gold)}
+.ppick{display:grid;gap:4px;margin-bottom:8px}
+.ppick.seal{grid-template-columns:repeat(6,minmax(0,1fr))}
+.ppick.skill{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ppick.drill{display:block}
+.pbtn{display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 2px;border-radius:6px;border:1.5px solid #8a6a3a;background:rgba(255,248,230,.45);color:var(--parink);font:800 11.5px/1.1 "Alegreya Sans",sans-serif;cursor:pointer}
+.ppick.skill .pbtn{flex-direction:row;justify-content:center;min-height:34px;font-size:13px;border-left:5px solid var(--c)}
+.pbtn img{width:34px;height:34px}
+.pbtn[aria-pressed=true]{outline:3px solid var(--c);outline-offset:-2px;background:rgba(255,248,230,.85)}
+.pmain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px;align-items:start}
+.pguide{margin:0;padding:6px;border-radius:8px;border:1.5px solid #6a4a22;background:rgba(255,248,230,.5);text-align:center}
+.pguide img{width:100%;max-width:200px;aspect-ratio:1;display:block;margin:0 auto}
+.pguide b{display:block;font:900 20px/1.1 Cinzel,serif;color:#5a2e10}
+.pguide p{margin:3px 0 0;font-size:13px;line-height:1.25}
+.pguide .plook{color:#8a2e10;font-weight:700}
+.pguide .plook:empty{display:none}
+.pcam{position:relative;min-height:120px}
+#pCamSlot #camBox{position:relative;top:auto;right:auto;width:100%;box-shadow:none}
+#pCamSlot #camLabel{font-size:14px;padding:5px}
+#pCamOff{display:grid;place-items:center;aspect-ratio:4/3;border:1.5px dashed #6a4a22;border-radius:6px;padding:10px;text-align:center}
+#pCamOff[hidden]{display:none}
+#pCamOff .btn{width:auto;padding:0 16px}
+.psteps{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;margin:8px 0 0;font-size:14px}
+.psteps[hidden]{display:none}
+.pchip{padding:2px 8px;border-radius:12px;border:1.5px solid var(--c);background:rgba(255,248,230,.5);font-weight:800}
+.pchip.done{background:var(--c);opacity:.65}
+.pchip.now{outline:3px solid #5a2e10;outline-offset:1px}
+.pfeed{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;margin-top:8px;text-align:start}
+.pfeed small{display:block;font:700 11px Cinzel,serif;color:#6a5236;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pseen b{font:900 18px/1.1 Cinzel,serif;color:#5a2e10}
+.pbar i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,#c98a3a calc(var(--p,0)*100%),rgba(60,40,20,.2) 0);margin-top:4px}
+.pbar i.ok{background:linear-gradient(90deg,#3e9a5a calc(var(--p,0)*100%),rgba(60,40,20,.2) 0)}
+.pbar i.other{opacity:.45}
+.pmsg{min-height:2.6em;font-weight:800;color:#5a2e10!important}
+.pcount{margin:0!important;font-size:13px}
+.pcount:empty{display:none}
+@media (max-width:520px){.pmain{grid-template-columns:1fr 1fr}.pguide img{max-width:130px}.pfeed{grid-template-columns:1fr 1fr}.pseen{grid-column:1/-1}.ppick.seal .pbtn img{width:26px;height:26px}}
 @media (prefers-reduced-motion:reduce){.cast,.no{animation:none}}
 @media (max-width:400px){#hud{gap:5px;padding:6px 5px}#hud button{width:32px;height:34px}.stat{min-width:42px}}
 </style>
@@ -216,6 +258,28 @@ html,body{margin:0;height:100%;background:#0b0907;color:var(--ink);font:500 15px
       </div>
     </div>
   </main>
+  <div class="ov" id="practice" hidden>
+    <div class="card wide prac">
+      <h2>Practice</h2>
+      <div class="ptabs" id="pTabs" role="group" aria-label="What to practice"><button type="button" data-tab="seal" aria-selected="true">Seals</button><button type="button" data-tab="skill" aria-selected="false">Skills</button><button type="button" data-tab="drill" aria-selected="false">Drill</button></div>
+      <div class="ppick seal" id="pPick"></div>
+      <div class="pmain">
+        <figure class="pguide"><img id="pImg" alt=""><figcaption><b id="pName"></b><p id="pHow"></p><p class="plook" id="pLook"></p></figcaption></figure>
+        <div class="pcam" id="pCamSlot"><div id="pCamOff"><p>Practice uses the camera. Nothing leaves your device.</p><button type="button" class="btn" id="pCamStart">Start camera</button></div></div>
+      </div>
+      <div class="psteps" id="pSteps" hidden></div>
+      <div class="pfeed" aria-live="polite">
+        <div class="pseen"><small>Camera sees</small><b id="pSeen">Camera off</b></div>
+        <div class="pbar"><small id="pMatchLbl">Match</small><i id="pMatch"></i></div>
+        <div class="pbar"><small>Hold</small><i id="pHold"></i></div>
+      </div>
+      <p class="pmsg" id="pMsg"></p>
+      <p class="pcount" id="pCount"></p>
+      <button type="button" class="btn" id="pGo" hidden>Start drill</button>
+      <button type="button" class="btn alt" id="pSkip" hidden>Skip this one</button>
+      <button type="button" class="btn alt" id="pClose">Back</button>
+    </div>
+  </div>
   <nav id="panel" aria-label="Spells">
     <div id="book" role="group" aria-label="Spell book"></div>
     <div id="seqrow">
@@ -1807,5 +1871,6 @@ window.Spellwall = { castAbility, addSeal, clearSeals, invoke, loadRecipe, Input
 }
 </script>
 <script type="module" src="seal-gestures.js"></script>
+<script type="module" src="practice.js"></script>
 </body>
 </html>
