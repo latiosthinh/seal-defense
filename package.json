@@ -1,6 +1,6 @@
 {
   "name": "seal-defense",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Invoker Spellwall: a defense game for the web and Android where Invoker weaves hand seals into ten skills to hold the Ancient, by touch, keyboard or two-hand seals through the camera.",
   "scripts": {
